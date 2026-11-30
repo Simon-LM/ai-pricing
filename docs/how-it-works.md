@@ -81,6 +81,17 @@ A run publishes nothing, and fails, whenever it cannot trust what it read:
 the other prices were read correctly, so it never holds them back: it is published, and
 reported.
 
+**A source that did not answer is asked again.** Getting no answer is not the same as
+getting a bad one. A daily check is one sample of a service that is not always up:
+on 2026-11-30 OVH's catalog API answered HTTP 504 to the 05:06 run, the first failure in
+thirty runs, and that single missed sample left the block a week behind — an unchanged
+provider is only re-stamped on Mondays — and opened a failure issue. The shared reader
+now tries three times, seconds apart, before a fetch failure counts. What is *not*
+retried is just as deliberate: a 4xx, a body under the size floor and a body that is not
+JSON are answers, about the source's content or about the request itself, and a second
+identical read would only delay a report nobody should miss. The same reader serves every
+provider, so the rule holds for all eleven at once.
+
 **What a run cannot read alone is held, not guessed.** A model listed twice at two prices
 keeps its last published price under `disputed_since` until a human picks; a figure in a
 unit the mapping does not know is reported and left out; the rest of the block publishes.
