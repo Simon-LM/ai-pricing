@@ -3004,8 +3004,8 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-11-30T05:33:44Z",
-      "updated": "2026-11-25",
+      "checked_utc": "2026-12-01T05:38:49Z",
+      "updated": "2026-12-01",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
         "https://developers.openai.com/api/docs/pricing.md"
@@ -3031,7 +3031,8 @@
           "image_in_per_mtok_batch": 4.0,
           "image_out_per_mtok_batch": 16.0,
           "image_cache_read_per_mtok_batch": 1.0,
-          "display_name": "chatgpt-image-latest"
+          "display_name": "chatgpt-image-latest",
+          "absent_since": "2026-12-01"
         },
         "chatkit (storage)": {
           "per_gb_day": 0.1,
@@ -4249,7 +4250,8 @@
           "image_in_per_mtok_batch": 1.25,
           "image_out_per_mtok_batch": 4.0,
           "image_cache_read_per_mtok_batch": 0.13,
-          "display_name": "gpt-image-1-mini"
+          "display_name": "gpt-image-1-mini",
+          "absent_since": "2026-12-01"
         },
         "gpt-image-1.5": {
           "in_per_mtok": 5.0,
@@ -4264,7 +4266,8 @@
           "image_in_per_mtok_batch": 4.0,
           "image_out_per_mtok_batch": 16.0,
           "image_cache_read_per_mtok_batch": 1.0,
-          "display_name": "gpt-image-1.5"
+          "display_name": "gpt-image-1.5",
+          "absent_since": "2026-12-01"
         },
         "gpt-image-2": {
           "in_per_mtok": 5.0,
