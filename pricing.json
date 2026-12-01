@@ -2,8 +2,8 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-11-30T04:12:21Z",
-      "updated": "2026-11-28",
+      "checked_utc": "2026-12-01T04:14:23Z",
+      "updated": "2026-12-01",
       "source": "https://docs.mistral.ai/models",
       "sources": [
         "https://docs.mistral.ai/models",
@@ -42,6 +42,9 @@
           "in_per_mtok_batch": 0.15,
           "out_per_mtok_batch": 0.45,
           "batch_derived": "50% off the stated rate, as Mistral's batch API documentation states",
+          "deprecated": true,
+          "deprecated_since": "2026-11-30",
+          "retires_on": "2026-12-31",
           "display_name": "codestral",
           "api_ids": [
             "codestral-2508",
