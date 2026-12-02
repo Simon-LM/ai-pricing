@@ -4500,8 +4500,8 @@
       }
     },
     "google": {
-      "checked_utc": "2026-12-01T03:46:41Z",
-      "updated": "2026-12-01",
+      "checked_utc": "2026-12-02T03:44:13Z",
+      "updated": "2026-12-02",
       "source": "https://aistudio.google.com/docs/pricing.md",
       "sources": [
         "https://aistudio.google.com/docs/pricing.md"
@@ -4529,7 +4529,8 @@
           "video_in_per_mtok_batch": 0.15,
           "video_cache_read_per_mtok_batch": 0.03,
           "cache_storage_per_mtok_hour_batch": 1.0,
-          "display_name": "gemini-2.5-flash"
+          "display_name": "gemini-2.5-flash",
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-flash (flex)": {
           "in_per_mtok": 0.15,
@@ -4545,7 +4546,8 @@
           "display_name": "gemini-2.5-flash (flex)",
           "api_ids": [
             "gemini-2.5-flash"
-          ]
+          ],
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-flash (priority)": {
           "in_per_mtok": 0.54,
@@ -4561,7 +4563,8 @@
           "display_name": "gemini-2.5-flash (priority)",
           "api_ids": [
             "gemini-2.5-flash"
-          ]
+          ],
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-flash-image": {
           "in_per_mtok": 0.3,
@@ -4676,7 +4679,8 @@
           "out_per_mtok_batch_long_context": 7.5,
           "cache_read_per_mtok_batch_long_context": 0.25,
           "long_context_threshold": 200001,
-          "display_name": "gemini-2.5-pro"
+          "display_name": "gemini-2.5-pro",
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-pro (flex)": {
           "in_per_mtok": 0.625,
@@ -4690,7 +4694,8 @@
           "display_name": "gemini-2.5-pro (flex)",
           "api_ids": [
             "gemini-2.5-pro"
-          ]
+          ],
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-pro (priority)": {
           "in_per_mtok": 2.25,
@@ -4704,7 +4709,8 @@
           "display_name": "gemini-2.5-pro (priority)",
           "api_ids": [
             "gemini-2.5-pro"
-          ]
+          ],
+          "absent_since": "2026-12-02"
         },
         "gemini-2.5-pro-preview-tts": {
           "in_per_mtok": 1.0,
