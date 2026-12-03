@@ -164,7 +164,11 @@ def unexplained_by_public_discount(listed: JSONDict, effective: Any, discount: A
 
 
 def parse_model_list(body: str) -> dict[str, list[JSONDict]]:
-    """Parse the endpoint's response into {model id: [every entry listed under it]}.
+    """Parse the endpoint's response into {model id: [every listing of it]}.
+
+    One listing is one endpoint the model can be called at, and is priced in its own
+    right. Since 2026-12-03 they arrive nested under the model entry's `endpoints`, one
+    model entry carrying 1 to N of them; before that the same objects sat at the top level.
 
     Raises ScrapeError, never returns something partial: every shape assumption is
     checked here so that the mapping step below can read plain fields. An id listed
@@ -193,10 +197,32 @@ def parse_model_list(body: str) -> dict[str, list[JSONDict]]:
             raise ScrapeError("a model list entry is not an object -- the data shape has changed.")
         entry = cast(JSONDict, entry)
 
-        model_id = entry.get("id")
-        if not isinstance(model_id, str) or not model_id:
-            raise ScrapeError('a model list entry has no string "id" -- the data shape has changed.')
-        models.setdefault(model_id, []).append(entry)
+        # Since 2026-12-03 the endpoint answers one entry PER MODEL, with the endpoints a
+        # caller can reach it at nested under `endpoints`: each carries its own id -- the
+        # qualified `host/model` one this file publishes -- its own `owned_by` (the host,
+        # where the outer entry now names the model's AUTHOR) and its own prices. That
+        # nested level is the one read here. An entry with no nested list is read as it
+        # stands: that is the shape this file was written against, and both stay readable.
+        nested = entry.get("endpoints")
+        if nested is None:
+            listings: list[Any] = [entry]
+        else:
+            if not isinstance(nested, list) or not nested:
+                raise ScrapeError(
+                    'a model list entry states an "endpoints" that is not a non-empty list '
+                    "-- the data shape has changed."
+                )
+            listings = nested
+
+        for listing in listings:
+            if not isinstance(listing, dict):
+                raise ScrapeError("a model list entry is not an object -- the data shape has changed.")
+            listing = cast(JSONDict, listing)
+
+            model_id = listing.get("id")
+            if not isinstance(model_id, str) or not model_id:
+                raise ScrapeError('a model list entry has no string "id" -- the data shape has changed.')
+            models.setdefault(model_id, []).append(listing)
 
     return models
 

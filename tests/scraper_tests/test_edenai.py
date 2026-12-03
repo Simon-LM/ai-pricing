@@ -72,6 +72,28 @@ def mutate(source: str, old: str, new: str, expected_count: int | None = 1) -> s
     return source.replace(old, new)
 
 
+def nested_shape(body: str) -> str:
+    """The same listings, in the shape the endpoint moved to on 2026-12-03.
+
+    One entry per model, the endpoints it is sold at nested under `endpoints`. The outer
+    entry carries a bare `id` and names the model's AUTHOR in `owned_by`, where the
+    listings name the host: so this also states that the nested level is what gets read.
+    """
+    models = []
+    for listing in json.loads(body)["data"]:
+        _host, _, bare = listing["id"].partition("/")
+        models.append(
+            {
+                "id": bare,
+                "owned_by": "the-author",
+                "pricing_endpoint": listing["id"],
+                "pricing": listing["pricing"],
+                "endpoints": [listing],
+            }
+        )
+    return json.dumps({"object": "list", "data": models})
+
+
 class ScrapeTestCase(unittest.TestCase):
     """Base class: gives each test a private copy of pricing.json and an output dir."""
 
@@ -241,6 +263,22 @@ class TestPayloadFailures(ScrapeTestCase):
     def test_an_entry_without_a_string_id(self) -> None:
         code, _, stderr = self.run_scrape(json.dumps({"data": [{"id": 42}]}))
         self.assert_failed(code, stderr, 'no string "id"')
+
+    def test_listings_nested_under_their_model_are_the_ones_read(self) -> None:
+        """2026-12-03: the endpoint answers one entry per MODEL, the priced listings
+        nested under `endpoints`, and the outer `owned_by` names the author rather than
+        the host. The figures published, and the ids they are keyed by, must be exactly
+        the ones the flat shape published -- reading the outer entry would key 100+ models
+        by bare id and drop every host with them."""
+        code, stdout, stderr = self.run_scrape(nested_shape(self.models_ok))
+        self.assertEqual(code, 0, stderr)
+        self.assertIn("unchanged", stdout)
+        self.assert_current_untouched()
+
+    def test_an_entry_whose_endpoints_list_is_empty(self) -> None:
+        body = json.dumps({"data": [{"id": "codestral-2405", "endpoints": []}]})
+        code, _, stderr = self.run_scrape(body)
+        self.assert_failed(code, stderr, "not a non-empty list")
 
 
 class TestLongContextPrices(ScrapeTestCase):

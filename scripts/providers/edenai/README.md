@@ -6,7 +6,13 @@ No API key: the list is public.
 
 | what | source | read as |
 | --- | --- | --- |
-| every model Eden AI sells, with its price | <https://api.edenai.run/v3/models> | JSON, explicit field names per model |
+| every model Eden AI sells, with its price | <https://api.edenai.run/v3/models> | JSON, explicit field names per model; one entry per model, its price listings under that entry's `endpoints` |
+
+Until 2026-12-03 the response listed one entry per price listing, with the id, the price
+and the upstream prefix on the entry itself. It now lists one entry per model — a bare id,
+the model's author in `owned_by` — and nests the listings under `endpoints`, which carry
+the qualified id and the host in `owned_by`. The scraper reads the nested listings when
+that field holds them and the entry itself when it does not.
 
 `mapping.json` names the upstreams covered (Mistral, xAI, Scaleway, OVHcloud and
 Perplexity) and the price fields read; it holds no list of models. A model Eden AI adds
