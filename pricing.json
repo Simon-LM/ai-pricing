@@ -4516,8 +4516,8 @@
       }
     },
     "google": {
-      "checked_utc": "2026-12-02T03:44:13Z",
-      "updated": "2026-12-02",
+      "checked_utc": "2026-12-03T03:44:57Z",
+      "updated": "2026-12-03",
       "source": "https://aistudio.google.com/docs/pricing.md",
       "sources": [
         "https://aistudio.google.com/docs/pricing.md"
@@ -5244,6 +5244,20 @@
           "api_ids": [
             "gemini-4-hydrogen"
           ]
+        },
+        "gemini-4-live": {
+          "in_per_mtok": 0.75,
+          "out_per_mtok": 4.5,
+          "audio_in_per_mtok": 3.0,
+          "audio_out_per_mtok": 12.0,
+          "image_in_per_mtok": 1.0,
+          "video_in_per_mtok": 1.0,
+          "display_name": "gemini-4-live"
+        },
+        "gemini-4-live-translate": {
+          "audio_in_per_mtok": 3.5,
+          "audio_out_per_mtok": 21.0,
+          "display_name": "gemini-4-live-translate"
         },
         "gemini-4-neon": {
           "in_per_mtok": 3.0,
