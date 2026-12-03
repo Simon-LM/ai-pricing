@@ -2,8 +2,8 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-12-01T04:14:23Z",
-      "updated": "2026-12-01",
+      "checked_utc": "2026-12-03T04:13:24Z",
+      "updated": "2026-12-03",
       "source": "https://docs.mistral.ai/models",
       "sources": [
         "https://docs.mistral.ai/models",
@@ -103,6 +103,17 @@
           "display_name": "glm 5.3 flash",
           "api_ids": [
             "zai-glm-5-3-flash"
+          ]
+        },
+        "glm-5.4": {
+          "in_per_mtok": 1.4,
+          "out_per_mtok": 4.4,
+          "in_per_mtok_batch": 0.7,
+          "out_per_mtok_batch": 2.2,
+          "batch_derived": "50% off the stated rate, as Mistral's batch API documentation states",
+          "display_name": "glm-5.4",
+          "api_ids": [
+            "zai-glm-5-4"
           ]
         },
         "images": {
