@@ -577,8 +577,8 @@
       }
     },
     "edenai": {
-      "checked_utc": "2026-12-03T07:01:55Z",
-      "updated": "2026-12-03",
+      "checked_utc": "2026-12-04T06:01:33Z",
+      "updated": "2026-12-04",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
       "models": {
@@ -688,13 +688,15 @@
           "in_per_mtok": 1.4,
           "out_per_mtok": 4.4,
           "cache_read_per_mtok": 0.14,
-          "display_name": "glm-5-latest"
+          "display_name": "glm-5-latest",
+          "absent_since": "2026-12-04"
         },
         "mistral/glm-5-latest@eu": {
           "in_per_mtok": 1.54,
           "out_per_mtok": 4.84,
           "cache_read_per_mtok": 0.154,
-          "display_name": "glm-5-latest"
+          "display_name": "glm-5-latest",
+          "absent_since": "2026-12-04"
         },
         "mistral/labs-devstral-small-2512": {
           "in_per_mtok": 0.1,
@@ -1258,13 +1260,15 @@
           "in_per_mtok": 1.4,
           "out_per_mtok": 4.4,
           "cache_read_per_mtok": 0.14,
-          "display_name": "zai-glm-latest"
+          "display_name": "zai-glm-latest",
+          "absent_since": "2026-12-04"
         },
         "mistral/zai-glm-latest@eu": {
           "in_per_mtok": 1.54,
           "out_per_mtok": 4.84,
           "cache_read_per_mtok": 0.154,
-          "display_name": "zai-glm-latest"
+          "display_name": "zai-glm-latest",
+          "absent_since": "2026-12-04"
         },
         "ovhcloud/DeepSeek-V4.1-Flash-1017": {
           "in_per_mtok": 0.31,
@@ -1395,9 +1399,9 @@
           "display_name": "sonar-reasoning-pro"
         },
         "scaleway/deepseek-v4-flash-0731": {
-          "in_per_mtok": 0.43423980893448405,
-          "out_per_mtok": 0.8684796178689681,
-          "cache_read_per_mtok": 0.0868479617868968,
+          "in_per_mtok": 0.4330799454752349,
+          "out_per_mtok": 0.8661598909504697,
+          "cache_read_per_mtok": 0.08661598909504697,
           "display_name": "deepseek-v4-flash-0731"
         },
         "scaleway/deepseek-v4.1-flash": {
@@ -1407,9 +1411,9 @@
           "display_name": "deepseek-v4.1-flash"
         },
         "scaleway/deepseek-v4.1-flash-1017": {
-          "in_per_mtok": 0.651359713401726,
-          "out_per_mtok": 1.954079140205178,
-          "cache_read_per_mtok": 0.13027194268034523,
+          "in_per_mtok": 0.6496199182128523,
+          "out_per_mtok": 1.9488597546385564,
+          "cache_read_per_mtok": 0.1299239836425705,
           "display_name": "deepseek-v4.1-flash-1017"
         },
         "scaleway/devstral-2-123b-instruct-2512": {
@@ -1423,8 +1427,8 @@
           "display_name": "gemma-3-27b-it"
         },
         "scaleway/gemma-4-26b-a4b-it": {
-          "in_per_mtok": 0.2713998805840525,
-          "out_per_mtok": 0.542799761168105,
+          "in_per_mtok": 0.2706749659220218,
+          "out_per_mtok": 0.5413499318440435,
           "display_name": "gemma-4-26b-a4b-it"
         },
         "scaleway/glm-5.2": {
@@ -1433,13 +1437,13 @@
           "display_name": "glm-5.2"
         },
         "scaleway/glm-5.3": {
-          "in_per_mtok": 1.954079140205178,
-          "out_per_mtok": 5.970797372849155,
+          "in_per_mtok": 1.9488597546385564,
+          "out_per_mtok": 5.954849250284479,
           "display_name": "glm-5.3"
         },
         "scaleway/gpt-oss-120b": {
-          "in_per_mtok": 0.1628399283504315,
-          "out_per_mtok": 0.651359713401726,
+          "in_per_mtok": 0.16240497955321306,
+          "out_per_mtok": 0.6496199182128523,
           "display_name": "gpt-oss-120b"
         },
         "scaleway/holo2-30b-a3b": {
@@ -1448,18 +1452,18 @@
           "display_name": "holo2-30b-a3b"
         },
         "scaleway/llama-3.3-70b-instruct": {
-          "in_per_mtok": 0.977039570102589,
-          "out_per_mtok": 0.977039570102589,
+          "in_per_mtok": 0.9744298773192783,
+          "out_per_mtok": 0.9744298773192783,
           "display_name": "llama-3.3-70b-instruct"
         },
         "scaleway/mistral-medium-3.5-128b": {
-          "in_per_mtok": 1.628399283504315,
-          "out_per_mtok": 8.141996417521574,
+          "in_per_mtok": 1.6240497955321307,
+          "out_per_mtok": 8.120248977660653,
           "display_name": "mistral-medium-3.5-128b"
         },
         "scaleway/mistral-small-3.2-24b-instruct-2506": {
-          "in_per_mtok": 0.1628399283504315,
-          "out_per_mtok": 0.3799598328176735,
+          "in_per_mtok": 0.16240497955321306,
+          "out_per_mtok": 0.3789449522908305,
           "display_name": "mistral-small-3.2-24b-instruct-2506"
         },
         "scaleway/pixtral-12b-2409": {
@@ -1468,8 +1472,8 @@
           "display_name": "pixtral-12b-2409"
         },
         "scaleway/qwen3-235b-a22b-instruct-2507": {
-          "in_per_mtok": 0.8141996417521576,
-          "out_per_mtok": 2.442598925256472,
+          "in_per_mtok": 0.8120248977660653,
+          "out_per_mtok": 2.436074693298196,
           "display_name": "qwen3-235b-a22b-instruct-2507"
         },
         "scaleway/qwen3-coder-30b-a3b-instruct": {
@@ -1478,19 +1482,19 @@
           "display_name": "qwen3-coder-30b-a3b-instruct"
         },
         "scaleway/qwen3.5-397b-a17b": {
-          "in_per_mtok": 0.651359713401726,
-          "out_per_mtok": 3.908158280410356,
+          "in_per_mtok": 0.6496199182128523,
+          "out_per_mtok": 3.897719509277113,
           "display_name": "qwen3.5-397b-a17b"
         },
         "scaleway/qwen3.6-35b-a3b": {
-          "in_per_mtok": 0.2713998805840525,
-          "out_per_mtok": 1.628399283504315,
+          "in_per_mtok": 0.2706749659220218,
+          "out_per_mtok": 1.6240497955321307,
           "display_name": "qwen3.6-35b-a3b"
         },
         "scaleway/qwen3.8-27b": {
-          "in_per_mtok": 0.651359713401726,
-          "out_per_mtok": 3.582478423709493,
-          "cache_read_per_mtok": 0.13027194268034523,
+          "in_per_mtok": 0.6496199182128523,
+          "out_per_mtok": 3.572909550170688,
+          "cache_read_per_mtok": 0.1299239836425705,
           "display_name": "qwen3.8-27b"
         },
         "scaleway/voxtral-small-24b-2507": {
