@@ -1384,18 +1384,21 @@
           "display_name": "sonar"
         },
         "perplexityai/sonar-deep-research": {
-          "in_per_mtok": 2.0,
-          "out_per_mtok": 8.0,
+          "in_per_mtok": 0.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.0625,
           "display_name": "sonar-deep-research"
         },
         "perplexityai/sonar-pro": {
-          "in_per_mtok": 3.0,
-          "out_per_mtok": 15.0,
+          "in_per_mtok": 0.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.0625,
           "display_name": "sonar-pro"
         },
         "perplexityai/sonar-reasoning-pro": {
-          "in_per_mtok": 2.0,
-          "out_per_mtok": 8.0,
+          "in_per_mtok": 0.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.0625,
           "display_name": "sonar-reasoning-pro"
         },
         "scaleway/deepseek-v4-flash-0731": {
