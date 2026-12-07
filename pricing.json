@@ -577,7 +577,7 @@
       }
     },
     "edenai": {
-      "checked_utc": "2026-12-06T06:01:36Z",
+      "checked_utc": "2026-12-07T06:01:56Z",
       "updated": "2026-12-06",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
