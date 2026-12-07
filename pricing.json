@@ -415,7 +415,7 @@
       }
     },
     "ovh": {
-      "checked_utc": "2026-11-30T13:18:53Z",
+      "checked_utc": "2026-12-07T05:06:23Z",
       "updated": "2026-11-19",
       "source": "https://catalog.endpoints.ai.ovh.net/rest/v1/models_v2",
       "currency": "EUR",
