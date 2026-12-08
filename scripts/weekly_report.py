@@ -11,9 +11,16 @@ a scrape that breaks opens an issue. But a scheduled workflow that never ran at 
 silently skipped -- produces no failure to report, and pricing.json simply stops
 moving while looking exactly as it always did.
 
-So this reads the eleven `checked_utc` stamps and reports what it finds either way:
-every provider verified today, or which ones were not. It is a receipt, sent whether
+So this reads each provider's `checked_utc` stamp and reports what it finds either way:
+every provider refreshed today, or which ones were not. It is a receipt, sent whether
 or not anything is wrong, and the absence of the receipt is itself the alarm.
+
+A provider named in DISABLED_REFRESHES is the one exception, and a deliberate one: its
+refresh no longer runs on a schedule, so a stamp that stops moving is the state the file
+asks for rather than news. It keeps its row and its entry counts -- the receipt still
+names it, and a reader who wonders why a number stopped moving finds the answer in the
+table -- but it is never counted stale. An email about a silence we asked for is how a
+receipt stops being read.
 
 Usage:
     scripts/weekly_report.py --out-dir .ci-out
@@ -45,18 +52,45 @@ CLI_SUMMARY = "Report whether every provider block in pricing.json was refreshed
 # the schedule" while meaning the job has been dead since the last report.
 MAX_AGE_HOURS = 24
 
+# Refreshes that no longer run on a schedule. Hugging Face's cron was removed on
+# 2026-11-25: its Inference Providers router lists no partner route any more, so
+# refresh-huggingface.yml is kept for on-demand runs and nothing reads its stamp on
+# Mondays. A provider named here is still reported -- row, entry counts, absent and
+# unpriced lists -- and is never counted stale, so the Monday receipt stops calling a
+# deliberate silence a fault.
+#
+# Pulling out the schedule is the change worth a line here; deleting the provider from
+# pricing.json is not, because a reader who last saw these prices should still find
+# them. tests/test_workflows.py imports this set rather than keeping a copy, so
+# restoring a schedule means adding `schedule:` back and emptying this set.
+DISABLED_REFRESHES = {"huggingface"}
+
 
 def describe(provider_id: str, block: JSONDict, now: _dt.datetime) -> tuple[bool, str]:
-    """Return (verified_on_schedule, one markdown table row) for one provider block."""
+    """Return (worth_calling_stale, one markdown table row) for one provider block."""
     checked = _dt.datetime.strptime(block["checked_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(
         tzinfo=_dt.timezone.utc
     )
     age_hours = (now - checked).total_seconds() / 3600
-    fresh = age_hours <= MAX_AGE_HOURS
 
     models = block["models"]
     absent = [m for m, e in models.items() if "absent_since" in e]
     unpriced = [m for m, e in models.items() if "unpriced_since" in e]
+
+    def row(refreshed: str) -> str:
+        return (
+            f"| {provider_id} | {refreshed} "
+            f"| {block['checked_utc']} | {block['updated']} | {len(models)} | {len(absent)} "
+            f"| {len(unpriced)} |"
+        )
+
+    # A refresh that no longer runs on a schedule cannot be late, whatever its stamp
+    # says: see DISABLED_REFRESHES. The row carries the reason in place of a verdict, so
+    # the provider is still named and its entries still counted and listed further down.
+    if provider_id in DISABLED_REFRESHES:
+        return False, row("manual only")
+
+    fresh = age_hours <= MAX_AGE_HOURS
 
     # Reported in whichever unit reads honestly: "1 days old" is how a reader learns to
     # distrust the rest of the sentence, and a stamp a few hours past the window is a
@@ -66,23 +100,21 @@ def describe(provider_id: str, block: JSONDict, now: _dt.datetime) -> tuple[bool
     else:
         age = f"{age_hours / 24:.0f} days old"
 
-    row = (
-        f"| {provider_id} | {'yes' if fresh else f'**NO — {age}**'} "
-        f"| {block['checked_utc']} | {block['updated']} | {len(models)} | {len(absent)} "
-        f"| {len(unpriced)} |"
-    )
-    return fresh, row
+    return not fresh, row("yes" if fresh else f"**NO — {age}**")
 
 
 def build_report(doc: JSONDict, now: _dt.datetime) -> tuple[bool, str, str]:
     """Return (all_fresh, issue title, issue body)."""
     rows: list[str] = []
     stale: list[str] = []
+    # Named providers whose refresh no longer runs at all, so the reader is told why the
+    # table shows a verdict-shaped hole where they would expect "yes" or "NO".
+    disabled = sorted(p for p in doc["providers"] if p in DISABLED_REFRESHES)
 
     for provider_id, block in doc["providers"].items():
-        fresh, row = describe(provider_id, block, now)
+        stale_here, row = describe(provider_id, block, now)
         rows.append(row)
-        if not fresh:
+        if stale_here:
             stale.append(provider_id)
 
     total = sum(len(b["models"]) for b in doc["providers"].values())
@@ -119,8 +151,8 @@ def build_report(doc: JSONDict, now: _dt.datetime) -> tuple[bool, str, str]:
     else:
         title = f"Weekly pricing report {today} — all providers refreshed"
         opening = (
-            "Every provider was verified in the last 24 hours. Nothing needs doing; this "
-            "is the receipt that says so."
+            "Every provider refreshed on a schedule was verified in the last 24 hours. "
+            "Nothing needs doing; this is the receipt that says so."
         )
 
     lines = [
@@ -132,6 +164,15 @@ def build_report(doc: JSONDict, now: _dt.datetime) -> tuple[bool, str, str]:
         "",
         f"{total} entries published in total.",
     ]
+
+    if disabled:
+        lines += [
+            "",
+            f"{', '.join(disabled)} {'is' if len(disabled) == 1 else 'are'} no longer "
+            "refreshed on a schedule (see DISABLED_REFRESHES in this script), so the table "
+            "reads \"manual only\" rather than a verdict: a stamp standing still there is "
+            "the expected state, and those entries keep the last figures actually verified.",
+        ]
 
     if absent:
         lines += [

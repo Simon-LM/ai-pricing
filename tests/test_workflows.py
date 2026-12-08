@@ -39,11 +39,26 @@ would notice going away.
 from __future__ import annotations
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = REPO_ROOT / ".github" / "workflows"
+
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+# Refreshes that no longer run on a schedule, so the two cron tests below skip them by
+# name. Since 2026-11-25 Hugging Face's Inference Providers router lists no partner route
+# any more (OVHcloud and Scaleway sell their own API directly), so its daily cron was
+# removed from refresh-huggingface.yml and the provider is kept for manual runs only.
+#
+# The set lives in scripts/weekly_report.py rather than here because the Monday receipt
+# has to know the same thing: a frozen stamp is what a disabled refresh looks like, and a
+# receipt that reads it as a provider falling behind emails about it every week -- which
+# is what it did until 2026-12-08. One set, so restoring a schedule is one edit. The slug
+# stays in PROVIDER_MODULES: every other invariant below still applies to the file.
+from weekly_report import DISABLED_REFRESHES  # noqa: E402
 
 # provider slug -> the test modules only that provider's refresh may name
 PROVIDER_MODULES = {
@@ -60,14 +75,7 @@ PROVIDER_MODULES = {
     "xai": ["tests.scraper_tests.test_xai"],
 }
 
-# Refreshes that no longer run on a schedule. Since 2026-11-25 Hugging Face's Inference
-# Providers router lists no partner route any more (OVHcloud and Scaleway sell their own
-# API directly), so its daily cron was removed from refresh-huggingface.yml and the
-# provider is kept for manual runs only. The slug stays in PROVIDER_MODULES: every other
-# invariant below still applies to the file, only the two cron tests skip it.
-DISABLED_REFRESHES = {"huggingface"}
-
-# Run by every refresh, because they cover the plumbing all eleven share.
+# Run by every refresh, because they cover the plumbing they all share.
 SHARED_MODULES = [
     "tests.test_pricing_validate",
     "tests.test_provider_runner",

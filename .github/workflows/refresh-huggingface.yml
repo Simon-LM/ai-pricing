@@ -29,8 +29,9 @@ name: Refresh prices (Hugging Face)
 # The ovhcloud routes still priced here were marked absent_since 2026-11-25 in
 # pricing.json. Nothing is deleted: the scraper, its mapping.json and its tests are
 # untouched, and `workflow_dispatch` still forces a full check the day a partner route
-# reappears. To bring the daily check back, restore the `schedule:` block below and drop
-# "huggingface" from DISABLED_REFRESHES in tests/test_workflows.py.
+# reappears. To bring the daily check back, restore the `schedule:` block below and empty
+# DISABLED_REFRESHES in scripts/weekly_report.py, which is also what stops Monday's
+# receipt calling this frozen stamp a provider that fell behind.
 #
 # A run started by hand commits its stamp whether or not a figure moved.
 #

@@ -90,7 +90,7 @@ now tries three times, seconds apart, before a fetch failure counts. What is *no
 retried is just as deliberate: a 4xx, a body under the size floor and a body that is not
 JSON are answers, about the source's content or about the request itself, and a second
 identical read would only delay a report nobody should miss. The same reader serves every
-provider, so the rule holds for all eleven at once.
+provider, so the rule holds for every provider at once.
 
 **What a run cannot read alone is held, not guessed.** A model listed twice at two prices
 keeps its last published price under `disputed_since` until a human picks; a figure in a
@@ -109,7 +109,7 @@ without anyone watching the repository.
 | a run fails | one issue per outage and per provider, commented on each day it keeps failing; `pricing.json` untouched |
 | a run cannot publish | one issue per provider, naming the run and carrying what `git push` answered, when the figures were read and committed but the push was refused. Added 2026-11-16: Google's run was refused that morning while its neighbours pushed fine, and a provider that cannot publish goes on reading as refreshed while its figures age |
 | what a source offers changes | one issue per provider, naming what appeared, disappeared, went unpriced or was dropped after a year, commented on while the note still stands rather than opened again. Scoped to `inventory-change:<provider>`, as a failure is to `scraper-failure:<provider>`: until 2026-11-16 the run that saw a change raised a fresh issue each time, and one unread row on Google's page became five issues in five days |
-| every Monday at 08:00 UTC | one report, whether or not anything is wrong, saying which providers were checked that morning; closed when every one was |
+| every Monday at 08:00 UTC | one report, whether or not anything is wrong, saying which providers were checked that morning; closed when every one was. A provider whose refresh no longer runs on a schedule is named there as `manual only` rather than counted as missing, so a deliberate silence never arrives as an alarm |
 
 **The Monday report exists because silence proves nothing.** A workflow that never ran,
 disabled by GitHub after 60 idle days, broken by an edit to its own YAML or never

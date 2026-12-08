@@ -137,6 +137,53 @@ class TestSomethingStale(ReportTestCase):
         self.assertIn("**NO", body)
 
 
+class TestARefreshThatNoLongerRunsIsNotCalledStale(ReportTestCase):
+    """Since 2026-11-25 Hugging Face's daily cron is gone (DISABLED_REFRESHES) and its
+    stamp stands still on purpose -- but the receipt went on reading that as a provider
+    that did not refresh, and emailed about it every Monday. An alarm about a silence the
+    file asks for is how a receipt stops being read.
+
+    So a provider whose refresh no longer runs is reported without a verdict: named,
+    counted, listed, and never counted stale. The set is patched with a name no real
+    provider has, so this file keeps working as providers come and go.
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        original = weekly_report.DISABLED_REFRESHES
+        weekly_report.DISABLED_REFRESHES = {"acme"}
+        self.addCleanup(setattr, weekly_report, "DISABLED_REFRESHES", original)
+
+    def test_a_frozen_stamp_is_not_reported_as_stale(self) -> None:
+        self.run_report(acme=block("2026-07-01T05:00:00Z"), beta=block("2026-08-17T04:00:00Z"))
+        self.assertIn("all providers refreshed", self.title())
+        self.assertNotIn("NOT refreshed", self.title())
+
+    def test_its_row_says_why_in_place_of_a_verdict(self) -> None:
+        self.run_report(acme=block("2026-07-01T05:00:00Z"))
+        body = self.body()
+        self.assertIn("| acme | manual only |", body)
+        self.assertIn("no longer refreshed on a schedule", body)
+        # No age is quoted for it at all: the staleness arithmetic never runs.
+        self.assertNotIn("days old", body)
+        self.assertNotIn("hours old", body)
+
+    def test_it_is_still_named_and_still_counted(self) -> None:
+        """A receipt that stopped naming it would hide a provider that is still published,
+        which is the failure this report exists to catch."""
+        self.run_report(acme=block("2026-07-01T05:00:00Z"), beta=block("2026-08-17T04:00:00Z"))
+        body = self.body()
+        self.assertIn("| acme |", body)
+        self.assertIn("| beta | yes |", body)
+        self.assertIn("2 entries published in total.", body)
+
+    def test_a_scheduled_provider_is_still_called_out(self) -> None:
+        """The exception must not spread: only the named provider is exempt."""
+        self.run_report(acme=block("2026-07-01T05:00:00Z"), beta=block("2026-07-01T05:00:00Z"))
+        self.assertIn("1 provider NOT refreshed", self.title())
+        self.assertIn("beta did not refresh on schedule", self.body())
+
+
 class TestAbsentEntriesAreListed(ReportTestCase):
     def test_they_get_their_own_section_with_dates(self) -> None:
         """Someone reading the weekly mail is the person most likely to still be calling
@@ -247,6 +294,13 @@ class TestAgainstTheRealFile(unittest.TestCase):
         self.assertTrue(title)
         for provider_id in doc["providers"]:
             self.assertIn(f"| {provider_id} |", body)
+        for provider_id in weekly_report.DISABLED_REFRESHES:
+            self.assertIn(
+                f"| {provider_id} | manual only |",
+                body,
+                "a provider whose refresh no longer runs has to be named as unchecked "
+                "rather than as late, and has to be named at all.",
+            )
 
 
 if __name__ == "__main__":
