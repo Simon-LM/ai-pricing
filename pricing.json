@@ -4548,8 +4548,8 @@
       }
     },
     "google": {
-      "checked_utc": "2026-12-07T03:39:03Z",
-      "updated": "2026-12-03",
+      "checked_utc": "2026-12-09T03:42:50Z",
+      "updated": "2026-12-09",
       "source": "https://aistudio.google.com/docs/pricing.md",
       "sources": [
         "https://aistudio.google.com/docs/pricing.md"
@@ -5350,6 +5350,19 @@
           "image_out_per_mtok_batch": 15.0,
           "video_in_per_mtok_batch": 0.75,
           "display_name": "gemini-nano-banana-2.1"
+        },
+        "gemini-nano-banana-3": {
+          "in_per_mtok": 1.5,
+          "out_per_mtok": 7.5,
+          "image_in_per_mtok": 1.5,
+          "image_out_per_mtok": 30.0,
+          "video_in_per_mtok": 1.5,
+          "in_per_mtok_batch": 0.75,
+          "out_per_mtok_batch": 3.75,
+          "image_in_per_mtok_batch": 0.75,
+          "image_out_per_mtok_batch": 15.0,
+          "video_in_per_mtok_batch": 0.75,
+          "display_name": "gemini-nano-banana-3"
         },
         "gemini-omni-1.1-flash": {
           "in_per_mtok": 1.5,
