@@ -2070,25 +2070,43 @@
       }
     },
     "xai": {
-      "checked_utc": "2026-12-07T07:33:08Z",
-      "updated": "2026-11-25",
+      "checked_utc": "2026-12-10T07:35:32Z",
+      "updated": "2026-12-10",
       "source": "https://docs.x.ai/developers/pricing",
       "currency": "USD",
       "models": {
+        "attachment_ search": {
+          "per_1k_calls": 5.0,
+          "display_name": "File Attachments",
+          "kind": "product"
+        },
         "attachment_search": {
           "per_1k_calls": 5.0,
           "display_name": "File Attachments",
+          "kind": "product",
+          "absent_since": "2026-12-10"
+        },
+        "code_ execution": {
+          "per_1k_calls": 5.0,
+          "display_name": "Code Execution",
           "kind": "product"
         },
         "code_execution": {
           "per_1k_calls": 5.0,
           "display_name": "Code Execution",
+          "kind": "product",
+          "absent_since": "2026-12-10"
+        },
+        "collections_ search": {
+          "per_1k_calls": 2.5,
+          "display_name": "Collections Search",
           "kind": "product"
         },
         "collections_search": {
           "per_1k_calls": 2.5,
           "display_name": "Collections Search",
-          "kind": "product"
+          "kind": "product",
+          "absent_since": "2026-12-10"
         },
         "grok-4.20-0309-non-reasoning": {
           "in_per_mtok": 1.25,
@@ -2417,16 +2435,29 @@
             "grok-voice-transcribe-2.0"
           ]
         },
+        "web_ search": {
+          "per_1k_calls": 5.0,
+          "display_name": "Web Search",
+          "kind": "product"
+        },
         "web_search": {
           "per_1k_calls": 5.0,
           "display_name": "Web Search",
+          "kind": "product",
+          "absent_since": "2026-12-10"
+        },
+        "x_ search": {
+          "per_1k_posts": 5.0,
+          "per_1k_profiles": 10.0,
+          "display_name": "X Search",
           "kind": "product"
         },
         "x_search": {
           "per_1k_posts": 5.0,
           "per_1k_profiles": 10.0,
           "display_name": "X Search",
-          "kind": "product"
+          "kind": "product",
+          "absent_since": "2026-12-10"
         }
       }
     },
