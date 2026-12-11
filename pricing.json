@@ -4579,8 +4579,8 @@
       }
     },
     "google": {
-      "checked_utc": "2026-12-09T03:42:50Z",
-      "updated": "2026-12-09",
+      "checked_utc": "2026-12-11T03:42:23Z",
+      "updated": "2026-12-11",
       "source": "https://aistudio.google.com/docs/pricing.md",
       "sources": [
         "https://aistudio.google.com/docs/pricing.md"
@@ -5401,7 +5401,8 @@
           "image_in_per_mtok": 1.5,
           "video_in_per_mtok": 1.5,
           "video_out_per_mtok": 17.5,
-          "display_name": "gemini-omni-1.1-flash"
+          "display_name": "gemini-omni-1.1-flash",
+          "absent_since": "2026-12-11"
         },
         "gemini-omni-1.2-flash": {
           "in_per_mtok": 1.5,
@@ -5435,6 +5436,16 @@
           "image_in_per_mtok": 1.0,
           "video_in_per_mtok": 1.0,
           "display_name": "gemini-robotics-er-2-streaming-preview"
+        },
+        "gemini-transcribe-1": {
+          "out_per_mtok": 7.5,
+          "audio_in_per_mtok": 1.25,
+          "display_name": "gemini-transcribe-1"
+        },
+        "gemini-transcribe-live-1": {
+          "out_per_mtok": 15.0,
+          "audio_in_per_mtok": 2.5,
+          "display_name": "gemini-transcribe-live-1"
         },
         "gemma-4": {
           "free": true,
