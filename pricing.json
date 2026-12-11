@@ -3083,8 +3083,8 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-12-07T05:32:59Z",
-      "updated": "2026-12-02",
+      "checked_utc": "2026-12-11T05:35:50Z",
+      "updated": "2026-12-11",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
         "https://developers.openai.com/api/docs/pricing.md"
@@ -3243,7 +3243,8 @@
           "in_per_mtok_batch": 0.625,
           "out_per_mtok_batch": 5.0,
           "cache_read_per_mtok_batch": 0.0625,
-          "display_name": "gpt-5"
+          "display_name": "gpt-5",
+          "absent_since": "2026-12-11"
         },
         "gpt-5 (fast)": {
           "in_per_mtok": 2.5,
@@ -3252,7 +3253,8 @@
           "display_name": "gpt-5 (Fast)",
           "api_ids": [
             "gpt-5"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "gpt-5 (flex)": {
           "in_per_mtok": 0.625,
@@ -3261,7 +3263,8 @@
           "display_name": "gpt-5 (Flex)",
           "api_ids": [
             "gpt-5"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "gpt-5-mini": {
           "in_per_mtok": 0.25,
@@ -3270,7 +3273,8 @@
           "in_per_mtok_batch": 0.125,
           "out_per_mtok_batch": 1.0,
           "cache_read_per_mtok_batch": 0.0125,
-          "display_name": "gpt-5-mini"
+          "display_name": "gpt-5-mini",
+          "absent_since": "2026-12-11"
         },
         "gpt-5-mini (fast)": {
           "in_per_mtok": 0.45,
@@ -3279,7 +3283,8 @@
           "display_name": "gpt-5-mini (Fast)",
           "api_ids": [
             "gpt-5-mini"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "gpt-5-mini (flex)": {
           "in_per_mtok": 0.125,
@@ -3288,7 +3293,8 @@
           "display_name": "gpt-5-mini (Flex)",
           "api_ids": [
             "gpt-5-mini"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "gpt-5-nano": {
           "in_per_mtok": 0.05,
@@ -3297,7 +3303,8 @@
           "in_per_mtok_batch": 0.025,
           "out_per_mtok_batch": 0.2,
           "cache_read_per_mtok_batch": 0.0025,
-          "display_name": "gpt-5-nano"
+          "display_name": "gpt-5-nano",
+          "absent_since": "2026-12-11"
         },
         "gpt-5-nano (flex)": {
           "in_per_mtok": 0.025,
@@ -3306,14 +3313,16 @@
           "display_name": "gpt-5-nano (Flex)",
           "api_ids": [
             "gpt-5-nano"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "gpt-5-pro": {
           "in_per_mtok": 15.0,
           "out_per_mtok": 120.0,
           "in_per_mtok_batch": 7.5,
           "out_per_mtok_batch": 60.0,
-          "display_name": "gpt-5-pro"
+          "display_name": "gpt-5-pro",
+          "absent_since": "2026-12-11"
         },
         "gpt-5-search-api": {
           "in_per_mtok": 1.25,
@@ -4506,7 +4515,8 @@
           "cache_read_per_mtok": 0.5,
           "in_per_mtok_batch": 1.0,
           "out_per_mtok_batch": 4.0,
-          "display_name": "o3"
+          "display_name": "o3",
+          "absent_since": "2026-12-11"
         },
         "o3 (fast)": {
           "in_per_mtok": 3.5,
@@ -4515,7 +4525,8 @@
           "display_name": "o3 (Fast)",
           "api_ids": [
             "o3"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "o3 (flex)": {
           "in_per_mtok": 1.0,
@@ -4524,14 +4535,16 @@
           "display_name": "o3 (Flex)",
           "api_ids": [
             "o3"
-          ]
+          ],
+          "absent_since": "2026-12-11"
         },
         "o3-pro": {
           "in_per_mtok": 20.0,
           "out_per_mtok": 80.0,
           "in_per_mtok_batch": 10.0,
           "out_per_mtok_batch": 40.0,
-          "display_name": "o3-pro"
+          "display_name": "o3-pro",
+          "absent_since": "2026-12-11"
         },
         "omni-moderation-latest": {
           "free": true,
