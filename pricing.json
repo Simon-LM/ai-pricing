@@ -577,8 +577,8 @@
       }
     },
     "edenai": {
-      "checked_utc": "2026-12-11T06:02:07Z",
-      "updated": "2026-12-11",
+      "checked_utc": "2026-12-12T06:01:59Z",
+      "updated": "2026-12-12",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
       "models": {
@@ -1403,9 +1403,9 @@
           "display_name": "sonar-reasoning-pro"
         },
         "scaleway/deepseek-v4-flash-0731": {
-          "in_per_mtok": 0.4342002140607056,
-          "out_per_mtok": 0.8684004281214113,
-          "cache_read_per_mtok": 0.08684004281214111,
+          "in_per_mtok": 0.43280019562568844,
+          "out_per_mtok": 0.8656003912513769,
+          "cache_read_per_mtok": 0.08656003912513768,
           "display_name": "deepseek-v4-flash-0731"
         },
         "scaleway/deepseek-v4.1-flash": {
@@ -1415,9 +1415,9 @@
           "display_name": "deepseek-v4.1-flash"
         },
         "scaleway/deepseek-v4.1-flash-1017": {
-          "in_per_mtok": 0.6513003210910583,
-          "out_per_mtok": 1.953900963273175,
-          "cache_read_per_mtok": 0.1302600642182117,
+          "in_per_mtok": 0.6492002934385325,
+          "out_per_mtok": 1.9476008803155977,
+          "cache_read_per_mtok": 0.12984005868770654,
           "display_name": "deepseek-v4.1-flash-1017"
         },
         "scaleway/devstral-2-123b-instruct-2512": {
@@ -1431,8 +1431,8 @@
           "display_name": "gemma-3-27b-it"
         },
         "scaleway/gemma-4-26b-a4b-it": {
-          "in_per_mtok": 0.271375133787941,
-          "out_per_mtok": 0.542750267575882,
+          "in_per_mtok": 0.27050012226605524,
+          "out_per_mtok": 0.5410002445321105,
           "display_name": "gemma-4-26b-a4b-it"
         },
         "scaleway/glm-5.2": {
@@ -1441,13 +1441,13 @@
           "display_name": "glm-5.2"
         },
         "scaleway/glm-5.3": {
-          "in_per_mtok": 1.953900963273175,
-          "out_per_mtok": 5.970252943334701,
+          "in_per_mtok": 1.9476008803155977,
+          "out_per_mtok": 5.951002689853215,
           "display_name": "glm-5.3"
         },
         "scaleway/gpt-oss-120b": {
-          "in_per_mtok": 0.16282508027276457,
-          "out_per_mtok": 0.6513003210910583,
+          "in_per_mtok": 0.16230007335963312,
+          "out_per_mtok": 0.6492002934385325,
           "display_name": "gpt-oss-120b"
         },
         "scaleway/holo2-30b-a3b": {
@@ -1456,18 +1456,18 @@
           "display_name": "holo2-30b-a3b"
         },
         "scaleway/llama-3.3-70b-instruct": {
-          "in_per_mtok": 0.9769504816365876,
-          "out_per_mtok": 0.9769504816365876,
+          "in_per_mtok": 0.9738004401577989,
+          "out_per_mtok": 0.9738004401577989,
           "display_name": "llama-3.3-70b-instruct"
         },
         "scaleway/mistral-medium-3.5-128b": {
-          "in_per_mtok": 1.628250802727646,
-          "out_per_mtok": 8.141254013638228,
+          "in_per_mtok": 1.6230007335963315,
+          "out_per_mtok": 8.115003667981657,
           "display_name": "mistral-medium-3.5-128b"
         },
         "scaleway/mistral-small-3.2-24b-instruct-2506": {
-          "in_per_mtok": 0.16282508027276457,
-          "out_per_mtok": 0.37992518730311736,
+          "in_per_mtok": 0.16230007335963312,
+          "out_per_mtok": 0.3787001711724773,
           "display_name": "mistral-small-3.2-24b-instruct-2506"
         },
         "scaleway/pixtral-12b-2409": {
@@ -1476,8 +1476,8 @@
           "display_name": "pixtral-12b-2409"
         },
         "scaleway/qwen3-235b-a22b-instruct-2507": {
-          "in_per_mtok": 0.814125401363823,
-          "out_per_mtok": 2.4423762040914685,
+          "in_per_mtok": 0.8115003667981657,
+          "out_per_mtok": 2.4345011003944967,
           "display_name": "qwen3-235b-a22b-instruct-2507"
         },
         "scaleway/qwen3-coder-30b-a3b-instruct": {
@@ -1486,19 +1486,19 @@
           "display_name": "qwen3-coder-30b-a3b-instruct"
         },
         "scaleway/qwen3.5-397b-a17b": {
-          "in_per_mtok": 0.6513003210910583,
-          "out_per_mtok": 3.90780192654635,
+          "in_per_mtok": 0.6492002934385325,
+          "out_per_mtok": 3.8952017606311955,
           "display_name": "qwen3.5-397b-a17b"
         },
         "scaleway/qwen3.6-35b-a3b": {
-          "in_per_mtok": 0.271375133787941,
-          "out_per_mtok": 1.628250802727646,
+          "in_per_mtok": 0.27050012226605524,
+          "out_per_mtok": 1.6230007335963315,
           "display_name": "qwen3.6-35b-a3b"
         },
         "scaleway/qwen3.8-27b": {
-          "in_per_mtok": 0.6513003210910583,
-          "out_per_mtok": 3.582151766000821,
-          "cache_read_per_mtok": 0.1302600642182117,
+          "in_per_mtok": 0.6492002934385325,
+          "out_per_mtok": 3.570601613911929,
+          "cache_read_per_mtok": 0.12984005868770654,
           "display_name": "qwen3.8-27b"
         },
         "scaleway/voxtral-small-24b-2507": {
