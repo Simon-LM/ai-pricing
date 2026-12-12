@@ -3083,8 +3083,8 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-12-11T05:35:50Z",
-      "updated": "2026-12-11",
+      "checked_utc": "2026-12-12T05:34:33Z",
+      "updated": "2026-12-12",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
         "https://developers.openai.com/api/docs/pricing.md"
@@ -3219,22 +3219,26 @@
         "gpt-4o-mini-transcribe": {
           "in_per_mtok": 1.25,
           "out_per_mtok": 5.0,
-          "display_name": "gpt-4o-mini-transcribe"
+          "display_name": "gpt-4o-mini-transcribe",
+          "absent_since": "2026-12-12"
         },
         "gpt-4o-mini-tts": {
           "in_per_mtok": 0.6,
           "audio_out_per_mtok": 12.0,
-          "display_name": "gpt-4o-mini-tts"
+          "display_name": "gpt-4o-mini-tts",
+          "absent_since": "2026-12-12"
         },
         "gpt-4o-transcribe": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
-          "display_name": "gpt-4o-transcribe"
+          "display_name": "gpt-4o-transcribe",
+          "absent_since": "2026-12-12"
         },
         "gpt-4o-transcribe-diarize": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
-          "display_name": "gpt-4o-transcribe-diarize"
+          "display_name": "gpt-4o-transcribe-diarize",
+          "absent_since": "2026-12-12"
         },
         "gpt-5": {
           "in_per_mtok": 1.25,
@@ -3908,6 +3912,33 @@
             "gpt-6-luna"
           ]
         },
+        "gpt-6-luna-healthcare": {
+          "in_per_mtok": 0.1,
+          "out_per_mtok": 0.5,
+          "cache_read_per_mtok": 0.01,
+          "cache_write_30m_per_mtok": 0.125,
+          "cache_write_12h_per_mtok": 0.25,
+          "in_per_mtok_long_context": 0.2,
+          "out_per_mtok_long_context": 0.75,
+          "cache_read_per_mtok_long_context": 0.02,
+          "cache_write_30m_per_mtok_long_context": 0.25,
+          "cache_write_12h_per_mtok_long_context": 0.5,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6-luna-healthcare"
+        },
+        "gpt-6-luna-healthcare (fast)": {
+          "in_per_mtok": 0.2,
+          "out_per_mtok": 1.0,
+          "cache_read_per_mtok": 0.02,
+          "in_per_mtok_long_context": 0.4,
+          "out_per_mtok_long_context": 1.5,
+          "cache_read_per_mtok_long_context": 0.04,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6-luna-healthcare (Fast)",
+          "api_ids": [
+            "gpt-6-luna-healthcare"
+          ]
+        },
         "gpt-6-sol": {
           "in_per_mtok": 2.0,
           "out_per_mtok": 10.0,
@@ -4122,6 +4153,33 @@
             "gpt-6.1-terra"
           ]
         },
+        "gpt-6.1-terra-healthcare": {
+          "in_per_mtok": 1.0,
+          "out_per_mtok": 5.0,
+          "cache_read_per_mtok": 0.05,
+          "cache_write_30m_per_mtok": 1.25,
+          "cache_write_12h_per_mtok": 2.5,
+          "in_per_mtok_long_context": 2.0,
+          "out_per_mtok_long_context": 7.5,
+          "cache_read_per_mtok_long_context": 0.1,
+          "cache_write_30m_per_mtok_long_context": 2.5,
+          "cache_write_12h_per_mtok_long_context": 5.0,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.1-terra-healthcare"
+        },
+        "gpt-6.1-terra-healthcare (fast)": {
+          "in_per_mtok": 2.0,
+          "out_per_mtok": 10.0,
+          "cache_read_per_mtok": 0.1,
+          "in_per_mtok_long_context": 4.0,
+          "out_per_mtok_long_context": 15.0,
+          "cache_read_per_mtok_long_context": 0.2,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.1-terra-healthcare (Fast)",
+          "api_ids": [
+            "gpt-6.1-terra-healthcare"
+          ]
+        },
         "gpt-6.2-astra": {
           "in_per_mtok": 8.0,
           "out_per_mtok": 40.0,
@@ -4306,26 +4364,97 @@
             "gpt-6.2-sol-healthcare"
           ]
         },
+        "gpt-6.3-astra": {
+          "in_per_mtok": 8.0,
+          "out_per_mtok": 40.0,
+          "cache_read_per_mtok": 0.4,
+          "cache_write_30m_per_mtok": 10.0,
+          "cache_write_12h_per_mtok": 20.0,
+          "in_per_mtok_batch": 4.0,
+          "out_per_mtok_batch": 20.0,
+          "cache_read_per_mtok_batch": 0.2,
+          "cache_write_30m_per_mtok_batch": 5.0,
+          "cache_write_12h_per_mtok_batch": 10.0,
+          "in_per_mtok_long_context": 16.0,
+          "out_per_mtok_long_context": 60.0,
+          "cache_read_per_mtok_long_context": 0.8,
+          "cache_write_30m_per_mtok_long_context": 20.0,
+          "cache_write_12h_per_mtok_long_context": 40.0,
+          "in_per_mtok_batch_long_context": 8.0,
+          "out_per_mtok_batch_long_context": 30.0,
+          "cache_read_per_mtok_batch_long_context": 0.4,
+          "cache_write_30m_per_mtok_batch_long_context": 10.0,
+          "cache_write_12h_per_mtok_batch_long_context": 20.0,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.3-astra"
+        },
+        "gpt-6.3-astra (fast)": {
+          "in_per_mtok": 16.0,
+          "out_per_mtok": 80.0,
+          "cache_read_per_mtok": 0.8,
+          "cache_write_30m_per_mtok": 20.0,
+          "cache_write_12h_per_mtok": 40.0,
+          "in_per_mtok_long_context": 32.0,
+          "out_per_mtok_long_context": 120.0,
+          "cache_read_per_mtok_long_context": 1.6,
+          "cache_write_30m_per_mtok_long_context": 40.0,
+          "cache_write_12h_per_mtok_long_context": 80.0,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.3-astra (Fast)",
+          "api_ids": [
+            "gpt-6.3-astra"
+          ]
+        },
+        "gpt-6.3-astra-healthcare": {
+          "in_per_mtok": 8.0,
+          "out_per_mtok": 40.0,
+          "cache_read_per_mtok": 0.4,
+          "cache_write_30m_per_mtok": 10.0,
+          "cache_write_12h_per_mtok": 20.0,
+          "in_per_mtok_long_context": 16.0,
+          "out_per_mtok_long_context": 60.0,
+          "cache_read_per_mtok_long_context": 0.8,
+          "cache_write_30m_per_mtok_long_context": 20.0,
+          "cache_write_12h_per_mtok_long_context": 40.0,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.3-astra-healthcare"
+        },
+        "gpt-6.3-astra-healthcare (fast)": {
+          "in_per_mtok": 16.0,
+          "out_per_mtok": 80.0,
+          "cache_read_per_mtok": 0.8,
+          "in_per_mtok_long_context": 32.0,
+          "out_per_mtok_long_context": 120.0,
+          "cache_read_per_mtok_long_context": 1.6,
+          "long_context_threshold": 272001,
+          "display_name": "gpt-6.3-astra-healthcare (Fast)",
+          "api_ids": [
+            "gpt-6.3-astra-healthcare"
+          ]
+        },
         "gpt-audio": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
           "audio_in_per_mtok": 32.0,
           "audio_out_per_mtok": 64.0,
-          "display_name": "gpt-audio"
+          "display_name": "gpt-audio",
+          "absent_since": "2026-12-12"
         },
         "gpt-audio-1.5": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
           "audio_in_per_mtok": 32.0,
           "audio_out_per_mtok": 64.0,
-          "display_name": "gpt-audio-1.5"
+          "display_name": "gpt-audio-1.5",
+          "absent_since": "2026-12-12"
         },
         "gpt-audio-mini": {
           "in_per_mtok": 0.6,
           "out_per_mtok": 2.4,
           "audio_in_per_mtok": 10.0,
           "audio_out_per_mtok": 20.0,
-          "display_name": "gpt-audio-mini"
+          "display_name": "gpt-audio-mini",
+          "absent_since": "2026-12-12"
         },
         "gpt-image-1-mini": {
           "in_per_mtok": 2.0,
@@ -4429,7 +4558,8 @@
         },
         "gpt-live-transcribe": {
           "per_audio_minute": 0.017,
-          "display_name": "gpt-live-transcribe"
+          "display_name": "gpt-live-transcribe",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime": {
           "in_per_mtok": 4.0,
@@ -4440,7 +4570,8 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime"
+          "display_name": "gpt-realtime",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-1.5": {
           "in_per_mtok": 4.0,
@@ -4451,7 +4582,8 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-1.5"
+          "display_name": "gpt-realtime-1.5",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-2": {
           "in_per_mtok": 4.0,
@@ -4462,7 +4594,8 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-2"
+          "display_name": "gpt-realtime-2",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-2.1": {
           "in_per_mtok": 4.0,
@@ -4473,7 +4606,8 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-2.1"
+          "display_name": "gpt-realtime-2.1",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-2.1-mini": {
           "in_per_mtok": 0.6,
@@ -4484,7 +4618,8 @@
           "audio_cache_read_per_mtok": 0.3,
           "image_in_per_mtok": 0.8,
           "image_cache_read_per_mtok": 0.08,
-          "display_name": "gpt-realtime-2.1-mini"
+          "display_name": "gpt-realtime-2.1-mini",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-mini": {
           "in_per_mtok": 0.6,
@@ -4495,19 +4630,23 @@
           "audio_cache_read_per_mtok": 0.3,
           "image_in_per_mtok": 0.8,
           "image_cache_read_per_mtok": 0.08,
-          "display_name": "gpt-realtime-mini"
+          "display_name": "gpt-realtime-mini",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-translate": {
           "per_audio_minute": 0.034,
-          "display_name": "gpt-realtime-translate"
+          "display_name": "gpt-realtime-translate",
+          "absent_since": "2026-12-12"
         },
         "gpt-realtime-whisper": {
           "per_audio_minute": 0.017,
-          "display_name": "gpt-realtime-whisper"
+          "display_name": "gpt-realtime-whisper",
+          "absent_since": "2026-12-12"
         },
         "gpt-transcribe": {
           "per_audio_minute": 0.0045,
-          "display_name": "gpt-transcribe"
+          "display_name": "gpt-transcribe",
+          "absent_since": "2026-12-12"
         },
         "o3": {
           "in_per_mtok": 2.0,
@@ -4564,11 +4703,13 @@
         },
         "tts-1": {
           "per_mchars": 15.0,
-          "display_name": "tts-1"
+          "display_name": "tts-1",
+          "absent_since": "2026-12-12"
         },
         "tts-1-hd": {
           "per_mchars": 30.0,
-          "display_name": "tts-1-hd"
+          "display_name": "tts-1-hd",
+          "absent_since": "2026-12-12"
         },
         "web_search": {
           "per_1k_calls": 10.0,
@@ -4587,7 +4728,8 @@
         },
         "whisper": {
           "per_audio_minute": 0.006,
-          "display_name": "Whisper"
+          "display_name": "Whisper",
+          "absent_since": "2026-12-12"
         }
       }
     },
