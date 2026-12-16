@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/Simon-LM/ai-pricing/main/pricing.schema.json
 | `providers.<p>.checked_utc` | When that provider's figures were last committed as verified: the day a figure changed, and every Monday. The check itself runs every day. |
 | `providers.<p>.updated` | When that provider's figures last actually **changed**. |
 | `providers.<p>.source` | The page the prices come from, so a human can check them in one click. Always present. |
-| `providers.<p>.sources` | Every page the block is built from, `source` first. Several where a provider's prices are spread over pages: Mistral, Anthropic and Perplexity today. |
+| `providers.<p>.sources` | Every page the block's prices are built from, `source` first. Several where a provider's prices are spread over pages: Mistral, Anthropic and Perplexity today. A source that states no price is not listed here: Mistral's own model list is read, when `MISTRAL_API_KEY` is set, for the inventory alone. |
 | `providers.<p>.currency` | Never assume it, and never assume it matches another provider's. Nothing here converts currencies. |
 | `providers.<p>.models` | The entries, keyed by what identifies them at that source; see [Keys](#keys). |
 | `display_name` | A human-readable label, kept so that a diff reads well. Never match on it. |

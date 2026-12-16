@@ -22,7 +22,8 @@ file, comparing, keeping withdrawn entries, writing the candidates. A scraper su
 only how to read its source. A run only ever rewrites its own block; every other block
 is carried through byte for byte, in the same order, so a diff shows only what moved.
 
-No scraper is given an API key, ever. Every source is public:
+No scraper is given an API key **to read a price**. Every source a price comes from is
+public:
 
 | how the prices are stated | providers |
 | --- | --- |
@@ -30,6 +31,16 @@ No scraper is given an API key, ever. Every source is public:
 | data embedded in a page (a Next.js or Mintlify payload) | Mistral's documentation, xAI's pricing page, Perplexity's pricing calculator |
 | a page's Markdown version | OpenAI, Google's Gemini API |
 | tables and sentences of a rendered page | Anthropic, Google Cloud, Perplexity's models page |
+
+**One source is read with a key, and states no price.** When `MISTRAL_API_KEY` is set in
+its environment, Mistral's scraper also reads <https://api.mistral.ai/v1/models>: the
+list of ids Mistral answers to today, aliases and undocumented models included. It states
+no price at all, so no figure in that block rests on it -- it decides the *inventory*, and
+an entry only it names is published sold-but-unpriced. A request that does not answer
+contributes nothing and is reported; without the variable the block is the documentation's
+own and the run is exactly what it was before that source existed. The key is read from
+that variable and nowhere else, is never written to a candidate file, a log or an issue,
+and travels only in the request header.
 
 Each provider's own README says which page, what is read on it, and what is not
 published and why.
@@ -150,4 +161,6 @@ the first program to read it.
 
 - **Convert currencies.** A block is in the currency its provider states.
 - **Estimate a bill.** It knows prices, not volumes or token counts.
-- **Touch anyone's account.** It reads public pages only, and holds no key.
+- **Touch anyone's account.** It reads public pages, and holds no key except Mistral's
+  optional `MISTRAL_API_KEY`, which is sent to nothing but that provider's own model-list
+  endpoint and never written anywhere.

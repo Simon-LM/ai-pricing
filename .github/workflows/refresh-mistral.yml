@@ -1,9 +1,10 @@
 name: Refresh prices (Mistral)
 
-# Reads Mistral's two public price sources every day -- the documentation site for
-# the models, the pricing page for the billable non-models -- and works out whether
-# pricing.json's providers.mistral block should change. It has exactly four outcomes,
-# and never a fifth:
+# Reads Mistral's public sources every day -- the documentation site for the models and
+# their prices, the batch API page for the one sentence the batch figures are derived
+# from, the API pricing page for the Voice Agents rows, and, where MISTRAL_API_KEY is
+# set, Mistral's own model list for the inventory -- and works out whether pricing.json's
+# providers.mistral block should change. It has exactly four outcomes, and never a fifth:
 #
 #   figures unchanged  -> commit the checked_utc stamp straight to main
 #   a figure changed   -> commit the new figures straight to main
@@ -26,10 +27,16 @@ name: Refresh prices (Mistral)
 # reset that timer -- not tags, not issues, nothing but commits. A run started by hand
 # always commits its stamp.
 #
-# The scraper needs no API key of any kind and must never be given one. It reads a
-# public page. There are no secrets in this workflow beyond the automatic
-# GITHUB_TOKEN, which is used only to commit, and to file and assign an issue
-# when the check fails.
+# The scraper needs no API key: every price is on a public page, and the documentation
+# alone decides them. MISTRAL_API_KEY is optional and is passed to the scrape step below,
+# where the repository has one, so that the run ALSO reads Mistral's own model list -- for
+# the inventory only, that endpoint stating no price. The step takes it from the
+# repository secret MISTRAL_DIRECT_API_KEY, which holds a dedicated API key rather than
+# the account's subscription key; that is the only reason the two names differ, and the
+# variable the scraper reads is MISTRAL_API_KEY either way. Unset, it arrives as an empty
+# value and the run is exactly what it was before that source existed. Beyond it and the
+# automatic GITHUB_TOKEN, which is used only to commit and to file and assign an issue
+# when the check fails, there are no secrets in this workflow.
 
 on:
   schedule:
@@ -85,6 +92,15 @@ jobs:
       - name: Read both price sources
         id: scrape
         continue-on-error: true
+        env:
+          # Optional. Passed so the run can read Mistral's own model list as a second
+          # source for the inventory -- the ids Mistral answers to, which state no price.
+          # Read from the repository secret MISTRAL_DIRECT_API_KEY: a dedicated API key,
+          # not the account's subscription key, which is why the secret and the variable
+          # are named differently. A secret that is not configured arrives here as an empty
+          # value, and an empty value means the same thing as no variable at all: the
+          # documentation alone decides, and the run is what it always was.
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_DIRECT_API_KEY }}
         run: python3 scripts/providers/mistral/scrape.py --out-dir .ci-out
 
       # ---------------------------------------------------------------------------

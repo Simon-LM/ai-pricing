@@ -1,0 +1,381 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "codestral-2508",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": true,
+        "function_calling": true,
+        "reasoning": false,
+        "completion_fim": true,
+        "fine_tuning": false,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": false,
+        "unified_resources": false
+      },
+      "name": "codestral-2508",
+      "description": "Our cutting-edge language model for coding released August 2025.",
+      "max_context_length": 256000,
+      "max_images": null,
+      "aliases": [
+        "codestral-latest",
+        "mistral-code-latest",
+        "mistral-code-fim-latest"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": 0.3,
+      "billing_model_name": "codestral-2508",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": null,
+      "released_at": "2025-07-30"
+    },
+    {
+      "id": "zai-glm-5-3",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": true,
+        "function_calling": true,
+        "reasoning": true,
+        "completion_fim": false,
+        "fine_tuning": false,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": false,
+        "unified_resources": true
+      },
+      "name": "zai-glm-5-3",
+      "description": "Official Z.ai GLM 5.3 model",
+      "max_context_length": 1048576,
+      "max_images": null,
+      "aliases": [
+        "zai-glm-5",
+        "zai-glm-latest",
+        "glm-5-latest",
+        "glm-5-latest-short"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": 1.0,
+      "billing_model_name": "zai-glm-5-3",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": null,
+      "released_at": "2026-09-18"
+    },
+    {
+      "id": "mistral-embed-2312",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": false,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": false,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": true,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": false,
+        "unified_resources": false
+      },
+      "name": "mistral-embed-2312",
+      "description": "Our state-of-the-art semantic for extracting representation of text extracts.",
+      "max_context_length": 8192,
+      "max_images": null,
+      "aliases": [
+        "mistral-embed"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": null,
+      "billing_model_name": "mistral-embed",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": null,
+      "released_at": "2023-12-11"
+    },
+    {
+      "id": "mistral-ocr-4-1",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": true,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": false,
+        "vision": true,
+        "ocr": true,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": false,
+        "unified_resources": false
+      },
+      "name": "Mistral OCR 4.1",
+      "description": "Official Mistral OCR 4.1 Mistral model",
+      "max_context_length": 16384,
+      "max_images": 8,
+      "aliases": [
+        "mistral-ocr-latest",
+        "mistral-ocr-4"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": 0.0,
+      "billing_model_name": "mistral-ocr-4",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": null,
+      "released_at": "2026-08-10"
+    },
+    {
+      "id": "voxtral-mini-tts-2603",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": true,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": true,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": true,
+        "unified_resources": false
+      },
+      "name": "Voxtral Mini TTS",
+      "description": "Official Text-to-Speech model",
+      "max_context_length": 4096,
+      "max_images": null,
+      "aliases": [
+        "voxtral-mini-tts-latest"
+      ],
+      "deprecation": "2027-02-28T12:00:00Z",
+      "deprecation_replacement_model": "voxtral-mini-tts-3",
+      "default_model_temperature": 0.3,
+      "billing_model_name": "voxtral-mini-tts-2603",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": {
+        "modes": [
+          "offline"
+        ],
+        "instruction": false,
+        "conversation_history": false,
+        "expressiveness": false,
+        "phoneme_hints": false,
+        "languages": [],
+        "response_formats": [
+          "pcm",
+          "wav",
+          "mp3",
+          "flac",
+          "opus"
+        ]
+      },
+      "released_at": "2026-03-26"
+    },
+    {
+      "id": "voxtral-mini-tts-latest",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": true,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": true,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": true,
+        "unified_resources": false
+      },
+      "name": "Voxtral Mini TTS",
+      "description": "Official Text-to-Speech model",
+      "max_context_length": 4096,
+      "max_images": null,
+      "aliases": [
+        "voxtral-mini-tts-2603"
+      ],
+      "deprecation": "2027-02-28T12:00:00Z",
+      "deprecation_replacement_model": "voxtral-mini-tts-3",
+      "default_model_temperature": 0.3,
+      "billing_model_name": "voxtral-mini-tts-2603",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": {
+        "modes": [
+          "offline"
+        ],
+        "instruction": false,
+        "conversation_history": false,
+        "expressiveness": false,
+        "phoneme_hints": false,
+        "languages": [],
+        "response_formats": [
+          "pcm",
+          "wav",
+          "mp3",
+          "flac",
+          "opus"
+        ]
+      },
+      "released_at": "2026-03-26"
+    },
+    {
+      "id": "voxtral-mini-tts-3-0",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": false,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": false,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": true,
+        "unified_resources": false
+      },
+      "name": "Voxtral Mini TTS 3.0",
+      "description": "Text-to-speech model that generates natural, expressive speech with controllable emotion and pace in 35+ languages and 50+ dialects.",
+      "max_context_length": 4096,
+      "max_images": null,
+      "aliases": [
+        "voxtral-mini-tts-3"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": 0.3,
+      "billing_model_name": "voxtral-mini-tts-3-0",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": {
+        "modes": [
+          "offline",
+          "realtime"
+        ],
+        "instruction": false,
+        "conversation_history": true,
+        "expressiveness": true,
+        "phoneme_hints": true,
+        "languages": [],
+        "response_formats": [
+          "pcm",
+          "wav",
+          "mp3",
+          "flac",
+          "opus"
+        ]
+      },
+      "released_at": "2026-10-20"
+    },
+    {
+      "id": "voxtral-mini-tts-3",
+      "object": "model",
+      "created": 1797442898,
+      "owned_by": "mistralai",
+      "capabilities": {
+        "completion_chat": false,
+        "function_calling": false,
+        "reasoning": false,
+        "completion_fim": false,
+        "fine_tuning": false,
+        "vision": false,
+        "ocr": false,
+        "classification": false,
+        "moderation": false,
+        "embedding": false,
+        "audio": false,
+        "audio_transcription": false,
+        "audio_transcription_realtime": false,
+        "audio_speech": true,
+        "unified_resources": false
+      },
+      "name": "Voxtral Mini TTS 3.0",
+      "description": "Text-to-speech model that generates natural, expressive speech with controllable emotion and pace in 35+ languages and 50+ dialects.",
+      "max_context_length": 4096,
+      "max_images": null,
+      "aliases": [
+        "voxtral-mini-tts-3-0"
+      ],
+      "deprecation": null,
+      "deprecation_replacement_model": null,
+      "default_model_temperature": 0.3,
+      "billing_model_name": "voxtral-mini-tts-3-0",
+      "type": "base",
+      "audio_transcription_capabilities": null,
+      "audio_speech_capabilities": {
+        "modes": [
+          "offline",
+          "realtime"
+        ],
+        "instruction": false,
+        "conversation_history": true,
+        "expressiveness": true,
+        "phoneme_hints": true,
+        "languages": [],
+        "response_formats": [
+          "pcm",
+          "wav",
+          "mp3",
+          "flac",
+          "opus"
+        ]
+      },
+      "released_at": "2026-10-20"
+    }
+  ]
+}

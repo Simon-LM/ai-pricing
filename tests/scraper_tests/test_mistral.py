@@ -24,6 +24,13 @@ Every scenario runs against committed fixtures through `--offline`, which serves
 URL from disk and refuses any URL the manifest does not name. A test that forgets a
 fixture therefore fails loudly instead of quietly reaching the network and passing for
 the wrong reason.
+
+This provider also has an OPTIONAL second source, read only when MISTRAL_API_KEY is set:
+Mistral's own model list, which states no price and so decides the inventory and never a
+figure. `TestApiModelList` covers it, and covers the guard-rail that matters most -- a
+request that did not answer contributes nothing at all. Everything else in this file
+describes the key-free run, which is the run the environment must be in for them to mean
+what they say, so the base class takes the variable out of it.
 """
 
 from __future__ import annotations
@@ -31,11 +38,13 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 from urllib.parse import urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -85,6 +94,15 @@ BATCH_DOCS = "https://docs.mistral.ai/inference/batch-processing"
 # family, already priced on the model pages, and are not read.
 API_PRICING = "https://docs.mistral.ai/inference/pricing"
 
+# The optional second source: a trimmed capture of GET
+# https://api.mistral.ai/v1/models, the list Mistral's own API serves. Read only when
+# MISTRAL_API_KEY is set, and read from this file by `--offline-api` so that a test
+# exercises the real read path without opening a socket. It is a faithful subset of the
+# capture, envelope and all: eight models, not the sixty-two the endpoint served -- which
+# is why the union below it has an inventory to correct, and asserts as precisely as it
+# does.
+API_PAYLOAD = "models_api.json"
+
 # What an entry's `batch_derived` says. Matched as a pattern rather than compared to a
 # literal so that the rate is read from the figure and not from the wording. Two forms:
 # one for a run that read the rate off the page, one for a run that could not and fell
@@ -125,6 +143,17 @@ class ScrapeTestCase(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
+
+        # Every scenario in this file but TestApiModelList describes the key-free run, and
+        # the variable is what decides whether the API is read at all: left in the
+        # environment of the machine running these tests, an unrelated Mistral key would
+        # send them to the network and make them pass or fail by what it answers. So it is
+        # taken out here, through the environment rather than around it, and put back with
+        # the rest of the environment when the test ends.
+        self._env = mock.patch.dict(os.environ)
+        self._env.start()
+        self.addCleanup(self._env.stop)
+        os.environ.pop(scrape.API_KEY_ENV, None)
 
         self.sources = self.tmp / "sources"
         shutil.copytree(FIXTURES, self.sources)
@@ -175,8 +204,13 @@ class ScrapeTestCase(unittest.TestCase):
 
     # -- running -------------------------------------------------------------------
 
-    def run_scrape(self, now: str = FIXED_NOW) -> tuple[int, str, str]:
-        """Run the script end to end against the (possibly mutated) fixtures."""
+    def run_scrape(self, now: str = FIXED_NOW, api: str | None = None) -> tuple[int, str, str]:
+        """Run the script end to end against the (possibly mutated) fixtures.
+
+        `api` is where `--offline-api` points: a path to a payload standing in for the
+        API's answer. Left None the flag is not passed at all, which is the ordinary
+        key-free run every other test in this file describes.
+        """
         argv = [
             "--out-dir", str(self.out_dir),
             "--current", str(self.current),
@@ -184,6 +218,8 @@ class ScrapeTestCase(unittest.TestCase):
             "--offline", str(self.sources / "offline.json"),
             "--now", now,
         ]
+        if api is not None:
+            argv += ["--offline-api", api]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = scrape.main(argv)
@@ -1038,6 +1074,373 @@ class TestVoiceAgents(ScrapeTestCase):
         for key, entry in self.models("stamped.json").items():
             if key.startswith("voice agents"):
                 self.assertFalse([k for k in entry if k.endswith("_batch") or k == "batch_derived"], key)
+
+
+# ======================================================================================
+# The optional second source: Mistral's own model list
+# ======================================================================================
+
+
+class TestApiModelList(ScrapeTestCase):
+    """`GET https://api.mistral.ai/v1/models`, read only when MISTRAL_API_KEY is set.
+
+    It states no price, so it cannot move a figure: what it decides is the INVENTORY --
+    an id the documentation has no page for yet, and the other ids of a model the file
+    already states one of. Nothing is ever REMOVED on its word: the list holds what one
+    key may call today, so a model it does not carry may simply not have been added there
+    yet, or may be out of that key's reach -- not withdrawn. The fixture is a real
+    capture of the endpoint, trimmed to eight models: an endpoint serving sixty-two is not
+    what these tests are about, and a short answer is what makes the union's two halves --
+    an id nothing claims, and an entry the answer carries no id for -- visible in one
+    block.
+
+    What must hold, and is checked here: with no key the run is byte-for-byte the run
+    this file described before the source existed; with a key, an id only the API serves
+    is published sold-but-unpriced and never with a figure; a model the answer names only
+    through its ids adds them to the entry the file keeps, and one it carries no id for
+    is KEPT, prices and all; and a request that did not answer contributes NOTHING,
+    leaving the block exactly as the documentation states it.
+    """
+
+    KEY = "a-key-that-must-never-be-written-anywhere"
+
+    def api_payload(self) -> str:
+        """The trimmed capture, as `--offline-api` wants it: a path."""
+        return str(self.sources / API_PAYLOAD)
+
+    def with_extra_model(self, model: JSONDict) -> str:
+        """The capture plus one model of our own, where `--offline-api` can read it.
+
+        Some of the union's rules need an answer shaped a particular way -- an id whose
+        API name is an entry's own key, say -- and the capture happens not to contain one.
+        Writing the payload by hand is how a test reaches that branch without editing what
+        Mistral sent.
+        """
+        payload = json.loads((self.sources / API_PAYLOAD).read_text(encoding="utf-8"))
+        payload["data"].append(model)
+        patched = self.tmp / "api-payload.json"
+        patched.write_text(json.dumps(payload), encoding="utf-8")
+        return str(patched)
+
+    def published(self) -> JSONDict:
+        """What the committed fixture already says, which is what a key-free run reproduces."""
+        return json.loads(self.current_bytes)["providers"]["mistral"]["models"]
+
+    def test_without_the_key_the_run_is_exactly_what_it_was(self) -> None:
+        """The case the rest of this file describes, and the one that must never change.
+
+        The payload is offered on the command line, which is the point: MISTRAL_API_KEY is
+        what decides whether the API is read, so a run with the file but no variable is the
+        old run, unchanged, and says nothing about a check it did not make.
+        """
+        code, stdout, _ = self.run_scrape(api=self.api_payload())
+
+        self.assertEqual(code, 0)
+        self.assertIn("unchanged", stdout)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertEqual(self.notes(), "")
+        self.assertEqual(self.unconfirmed(), "")
+        self.assert_current_untouched()
+
+    def test_an_empty_variable_is_the_same_as_no_variable(self) -> None:
+        """What the workflow passes when the secret is not configured: an unset secret
+        arrives in the step's environment as an empty string, and empty means the same
+        thing as absent -- the documentation alone, and no key sent anywhere."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: ""}):
+            code, stdout, _ = self.run_scrape(api=self.api_payload())
+
+        self.assertEqual(code, 0)
+        self.assertIn("unchanged", stdout)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertEqual(self.unconfirmed(), "")
+
+    def test_an_id_only_the_api_serves_is_published_unpriced(self) -> None:
+        """The models the documentation has not written a page for yet.
+
+        Nothing states a price for `voxtral-mini-tts-3-0`, so none is invented: the entry
+        is published sold-but-unpriced, which is exactly what `unpriced` means here, and the
+        runner dates the transition and keeps it callable.
+        """
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            code, _, _ = self.run_scrape(api=self.api_payload())
+        self.assertEqual(code, 0)
+
+        entry = self.models()["voxtral mini tts 3.0"]
+        self.assertEqual(entry["display_name"], "Voxtral Mini TTS 3.0")
+        self.assertEqual(entry["api_ids"], ["voxtral-mini-tts-3-0", "voxtral-mini-tts-3"])
+        self.assertEqual(entry["unpriced_since"], FIXED_NOW[:10])
+        self.assertNotIn("absent_since", entry)
+        self.assertEqual([f for f in entry if f in validate.KNOWN_PRICE_FIELDS], [], "a price was invented")
+        self.assertNotIn("free", entry, "sold-but-unpriced is not free")
+        self.assertIn("the API serves this id", self.notes())
+        self.assert_current_untouched()
+
+    def test_the_name_the_api_states_is_what_the_entry_is_called(self) -> None:
+        """`zai-glm-5-3` is an id nobody could read as a model name, so the entry carries
+        the API's own `name` as its display_name rather than the id it was keyed from."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=self.api_payload())
+        entry = self.models()["zai-glm-5-3"]
+        self.assertEqual(entry["display_name"], "zai-glm-5-3")
+        self.assertEqual(entry["api_ids"], ["zai-glm-5-3"])
+        self.assertEqual(entry["unpriced_since"], FIXED_NOW[:10])
+
+    def test_an_id_an_entry_already_publishes_is_not_published_twice(self) -> None:
+        """`codestral-2508` is one of codestral's own `api_ids`. The API serving it adds
+        nothing: the entry exists, the id is already on it, and keying a second entry by the
+        API's name would publish the same model at no price beside itself at 0.3."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=self.api_payload())
+
+        models = self.models()
+        self.assertEqual(models["codestral"]["api_ids"], ["codestral-2508", "codestral-latest"])
+        self.assertEqual(models["codestral"]["in_per_mtok"], 0.3)
+        self.assertNotIn("codestral-2508", models, "an entry was keyed from the API's name for a known model")
+        self.assertNotIn("absent_since", models["codestral"])
+
+    def test_an_id_whose_api_name_is_an_entry_key_joins_that_entry(self) -> None:
+        """An id the documentation does not state but the API names after a model the file
+        already has: one more string that model can be called as, appended after the ids the
+        documentation states, which are the ones ordered most specific first."""
+        payload = self.with_extra_model({"id": "mistral-small-4", "name": "Mistral Small 4"})
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=payload)
+
+        entry = self.models()["mistral small 4"]
+        self.assertEqual(
+            entry["api_ids"],
+            ["mistral-small-2603", "mistral-small-latest", "mistral-small-4"],
+        )
+        self.assertEqual(entry["in_per_mtok"], 0.15, "the documentation's price was disturbed")
+        self.assertNotIn("absent_since", entry, "an entry the API calls by a new id was dropped")
+
+    def test_a_model_the_api_names_after_an_id_opens_no_second_entry(self) -> None:
+        """The endpoint labels an entry with the id itself for several models, and lists
+        its siblings in `aliases`; reading the answer entry by entry, on the name, then
+        publishes a model the file already carries a second time, at no price, beside
+        itself. The ids are what the entries have in common, and they are what joins them:
+        the model is known, so the one string that is new is one more it can be called as.
+        """
+        payload = self.with_extra_model(
+            {
+                "id": "codestral-2601",
+                "name": "codestral-2508",
+                "aliases": ["codestral-2508", "codestral-latest"],
+            }
+        )
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=payload)
+
+        models = self.models()
+        self.assertNotIn("codestral-2508", models, "an entry was keyed from the API's name for a known model")
+        self.assertEqual(
+            models["codestral"]["api_ids"],
+            ["codestral-2508", "codestral-latest", "codestral-2601"],
+        )
+        self.assertEqual(models["codestral"]["in_per_mtok"], 0.3)
+        self.assertNotIn("absent_since", models["codestral"])
+
+    def test_the_other_ids_of_a_model_the_file_states_one_of_are_added_to_it(self) -> None:
+        """A model the API serves under several ids, one of which the file already states:
+        the rest are appended to that entry, after the id the documentation gives, in the
+        order the endpoint lists them. An alias -- a string that joins a group here but is
+        never an entry of the answer -- is not published as an id of its own."""
+        payload = self.with_extra_model(
+            {
+                "id": "mistral-embed-2411",
+                "name": "mistral-embed-2312",
+                "aliases": ["mistral-embed-2312", "mistral embed legacy"],
+            }
+        )
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=payload)
+
+        models = self.models()
+        self.assertEqual(
+            models["mistral embed"]["api_ids"],
+            ["mistral-embed-2312", "mistral-embed", "mistral-embed-2411"],
+        )
+        self.assertNotIn("mistral embed legacy", models["mistral embed"]["api_ids"])
+        self.assertNotIn("mistral-embed-2411", models)
+
+    def test_a_model_the_answer_carries_no_id_for_is_kept(self) -> None:
+        """The other half of a union, and the one that is NOT there: nothing is removed.
+
+        `z.ai glm 5.2` is called as `zai-glm-5-2` and by nothing else, and the answer
+        carries no such id -- the API serves the model that replaced it. Read as a
+        withdrawal, that marked the entry gone and dated it, prices and all. The list is
+        what ONE key may call today: an id missing from it may not have been added there
+        yet, or may be out of that key's reach, and neither is a withdrawal. Nothing here
+        moves: an entry leaves the block only where the documentation stops offering it.
+        """
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=self.api_payload())
+
+        models = self.models()
+        self.assertNotIn("absent_since", models["z.ai glm 5.2"])
+        self.assertEqual(models["z.ai glm 5.2"]["in_per_mtok"], 1.4)
+        self.assertEqual(models["z.ai glm 5.2"]["out_per_mtok"], 4.4)
+        self.assertEqual(models["z.ai glm 5.2"]["api_ids"], ["zai-glm-5-2"])
+        self.assertNotIn("no longer offered", self.notes())
+        self.assert_current_untouched()
+
+    def test_no_entry_the_documentation_still_offers_carries_a_marker(self) -> None:
+        """Whichever of its ids the answer names, and whether it names one or none: an
+        entry the documentation offers is published as the documentation states it. The
+        figures are the ones the pages carry, and the state is the pages' state -- a model
+        the API's own answer happens to omit gets no marker from it."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=self.api_payload())
+
+        models = self.models()
+        for kept in ("codestral", "mistral embed", "ocr 4.1", "voxtral tts", "z.ai glm 5.2"):
+            with self.subTest(entry=kept):
+                self.assertNotIn("absent_since", models[kept])
+        self.assertEqual(models["codestral"]["in_per_mtok"], 0.3)
+        self.assertEqual(models["voxtral tts"]["per_mchars"], 16.0)
+
+    def test_products_and_voice_agents_are_left_alone(self) -> None:
+        """A product is not an API model and was never going to be listed among them, so a
+        list of models says nothing about it; a product's entry has no callable identifier
+        for the API to omit either. The pages decide both, and the API must not."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            self.run_scrape(api=self.api_payload())
+
+        models = self.models()
+        for name in ("web search", "images", "voice agents (mistral small 4)", "voice agents (larger models)"):
+            with self.subTest(entry=name):
+                entry = models[name]
+                self.assertEqual(entry["kind"], "product")
+                self.assertNotIn("absent_since", entry)
+                self.assertNotIn("api_ids", entry)
+
+    def test_a_request_that_did_not_answer_contributes_nothing_and_is_reported(self) -> None:
+        """The guard-rail, and the reason the answer is not a set of ids to compare against.
+
+        A key is set and the payload cannot be read: the API did NOT answer. Read as "the
+        API answered with no models", the run would drop every entry in the block -- a
+        wholesale withdrawal invented from a failed request. So nothing is unioned, the
+        block is exactly what the documentation states, the run succeeds, and the check it
+        could not make is reported on its own channel.
+        """
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            code, stdout, _ = self.run_scrape(api=str(self.tmp / "never-captured.json"))
+
+        self.assertEqual(code, 0)
+        self.assertIn("unchanged", stdout)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertNotIn("voxtral mini tts 3.0", self.models("stamped.json"))
+        self.assertIn("could not be read", self.unconfirmed())
+        self.assertIn(scrape.API_KEY_ENV, self.unconfirmed())
+        self.assertIn("is not a source that answered nothing", self.unconfirmed())
+        self.assertNotIn("no longer offered", self.notes())
+        self.assert_current_untouched()
+
+    def test_a_body_that_is_not_the_model_list_is_not_an_absence_either(self) -> None:
+        """An answer that arrives and is not the list is a shape change, not a list with
+        nothing in it: the same treatment, on the same channel."""
+        broken = self.tmp / "broken-payload.json"
+        broken.write_text("<html>an error page, not the models</html>", encoding="utf-8")
+
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            code, _, _ = self.run_scrape(api=str(broken))
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertIn("did not answer with JSON", self.unconfirmed())
+        self.assertEqual(self.notes(), "")
+
+    def test_the_key_reaches_no_file_and_no_message(self) -> None:
+        """It is read from the environment, put in one request header, and nowhere else:
+        not into a candidate file, not into a note, not into the run's output. The value
+        here is a recognisable string so that a leak is a failed assertion rather than a
+        secret somebody has to notice."""
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            code, stdout, stderr = self.run_scrape(api=self.api_payload())
+
+        self.assertEqual(code, 0)
+        written = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in sorted(self.out_dir.iterdir())
+            if path.is_file()
+        )
+        self.assertNotIn(self.KEY, written + stdout + stderr)
+
+
+class TestApiModelListOverTheWire(ScrapeTestCase):
+    """The one request this repository makes with a credential, without a socket.
+
+    Everything else here reads a file. The live read is the part a mistake would matter
+    most in -- the key travels in a header that only this request has, and a status the
+    endpoint returns has to become a failed read rather than an empty inventory -- so it
+    is exercised against a stand-in for `urlopen`, the way the shared fetcher's own tests
+    do it.
+    """
+
+    KEY = "a-key-that-must-never-appear-in-a-note"
+
+    def answer(self, body: str, status: int = 200) -> mock.MagicMock:
+        """A stand-in for urlopen's response and for urlopen itself."""
+        response = mock.MagicMock()
+        response.status = status
+        response.headers.get_content_charset.return_value = None
+        response.read.return_value = body.encode("utf-8")
+        opener = mock.MagicMock()
+        opener.return_value.__enter__.return_value = response
+        return opener
+
+    def test_the_live_read_sends_the_key_as_a_bearer_header(self) -> None:
+        """Which is the whole of what the key is for. The answer here is the committed
+        capture, so the run also proves the live branch unions what it read."""
+        body = (FIXTURES / API_PAYLOAD).read_text(encoding="utf-8")
+        opener = self.answer(body)
+
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            with mock.patch.object(scrape, "_OPEN", opener):
+                code, _, _ = self.run_scrape()
+
+        self.assertEqual(code, 0)
+        request = opener.call_args.args[0]
+        self.assertEqual(request.full_url, scrape.API_MODELS_URL)
+        self.assertEqual(request.get_header("Authorization"), f"Bearer {self.KEY}")
+        self.assertEqual(request.get_header("Accept"), "application/json")
+        self.assertEqual(self.models()["voxtral mini tts 3.0"]["unpriced_since"], FIXED_NOW[:10])
+
+    def test_a_status_the_endpoint_refuses_becomes_a_failed_read(self) -> None:
+        """A wrong or expired key is an HTTP 401, which is an answer about our request, not
+        an inventory with nothing in it -- and the message says which, without ever
+        carrying the key it was sent as."""
+        opener = self.answer("", status=401)
+
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            with mock.patch.object(scrape, "_OPEN", opener):
+                code, _, _ = self.run_scrape()
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertIn("returned HTTP 401", self.unconfirmed())
+        self.assertNotIn(self.KEY, self.unconfirmed())
+        self.assertEqual(self.notes(), "")
+
+    def test_a_shared_fetcher_failure_is_read_the_same_way(self) -> None:
+        """`urlopen` raises for anything that is not a 2xx and for a socket that never
+        opened; both arrive here as a read that failed, and neither is allowed to look like
+        a source that answered with nothing."""
+        import urllib.error
+
+        opener = mock.MagicMock(side_effect=urllib.error.URLError("no route to host"))
+
+        with mock.patch.dict(os.environ, {scrape.API_KEY_ENV: self.KEY}):
+            with mock.patch.object(scrape, "_OPEN", opener):
+                code, _, _ = self.run_scrape()
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.models("stamped.json"), self.published())
+        self.assertIn("could not be fetched", self.unconfirmed())
+
+    def published(self) -> JSONDict:
+        """What the committed fixture already says, which is what a key-free run reproduces."""
+        return json.loads(self.current_bytes)["providers"]["mistral"]["models"]
 
 
 class TestLayoutFailures(ScrapeTestCase):

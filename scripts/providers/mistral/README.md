@@ -2,7 +2,10 @@
 
 `scrape.py` reads Mistral's documentation site every day (04:00 UTC,
 `.github/workflows/refresh-mistral.yml`) and works out what `providers.mistral` should
-say. No API key: every page is public.
+say. **No API key is required**: every price is on a public page, and the documentation
+alone decides them. Set `MISTRAL_API_KEY` and the run *also* reads Mistral's own model
+list, as a second source for the **inventory** only -- that endpoint states no price.
+Without the variable the run is exactly what it was before that source existed.
 
 | what | source | read as |
 | --- | --- | --- |
@@ -10,6 +13,7 @@ say. No API key: every page is public.
 | the batch discount | <https://docs.mistral.ai/inference/batch-processing> | one sentence: "We offer a 50% discount on batch API" |
 | the Voice Agents API | <https://docs.mistral.ai/inference/pricing> | its "Voice agents" table only, where it is still there |
 | the tools and other products | `mapping.json`'s `products` list | no page states their price any more; see below |
+| the model ids, *optionally* | <https://api.mistral.ai/v1/models>, read only when `MISTRAL_API_KEY` is set | each entry's `id`, `name` and `aliases`: which models the API answers to, what to call them, and which ids are one model. It states no price; see below |
 
 ## Why the documentation site
 
@@ -60,10 +64,53 @@ them, most specific first:
 Pin the first; the last, `-latest`, moves to another model whenever Mistral decides. A
 model whose page states no id is still published, and the run reports it.
 
-**Read from Mistral's pages and nothing else.** A reseller can confirm that a string is
-a real Mistral id, but not that Mistral still sells it, so no other provider's data
-feeds this block. The offline test manifest serves only Mistral's own URLs, so a scraper
-that started reading another source would fail the tests.
+**Read from Mistral's own sources and nothing else.** A reseller can confirm that a string
+is a real Mistral id, but not that Mistral still sells it, so no other provider's data
+feeds this block. The offline test manifest serves only Mistral's own URLs, and the one
+API source below is `api.mistral.ai`, so a scraper that started reading somebody else's
+catalogue would fail the tests.
+
+## The API's model list: optional, for the ids, and never a price
+
+Mistral publishes no public pricing endpoint -- the one that returns prices wants an
+*admin* key, which an open-source tool must never ask for -- but
+`GET https://api.mistral.ai/v1/models` answers to any key an account holds, and it is the
+one place that says which ids Mistral serves *today*: aliases included, and including the
+models its documentation has no page for yet. It states **no price**. So when
+`MISTRAL_API_KEY` is set in the environment, the run reads it as well and **unions** its
+answer with the documentation's inventory, never letting it override it:
+
+- the answer holds **one entry per id**, each repeating the model's `name` and listing its
+  siblings in `aliases`, so the ids are first gathered into the models they belong to: an
+  entry's `id` and the ids it lists in `aliases` are one model, and an id two entries state
+  joins them. Only an `id` is published -- an alias joins a group here, but is never a
+  string the endpoint lists as a model of its own;
+- a model no entry claims opens an entry of its own, keyed by its lowercased `name`, with
+  that name as its `display_name`, its ids in `api_ids`, and **no price**: published
+  sold-but-unpriced, dated, reported once, exactly as the products are. Where that key is
+  already an entry's, its ids join that entry instead of opening a second one beside it;
+- a model the file already states an `api_id` of gains the ids of it that nothing states
+  yet, appended after the ids the documentation gives. Reading the answer entry by entry
+  would publish a second entry here: for several models the endpoint's `name` **is** an id;
+- **nothing is removed on the answer's word.** The list holds what *one* key may call
+  today, and a model can be missing from it for reasons that say nothing about whether
+  Mistral still sells it: its id has not been added there yet -- this source was never
+  read before, so nothing had been -- or that key is not entitled to it. An absence is
+  not a withdrawal, so an entry the documentation still offers keeps its entry, its
+  figures and its state however few of its `api_ids` the answer names. An entry with no
+  `api_ids` at all -- the documentation states no callable identifier -- and a
+  `"kind": "product"` entry are left alone for the same reason: a list of models says
+  nothing about a tool.
+
+The key is read from that environment variable and nowhere else -- never from a file,
+never written to a candidate, a log or a message -- and it travels in one request header.
+A run that does not set the variable sends nothing anywhere and is unchanged.
+
+**A request that did not answer is not a source that answered nothing.** If the fetch
+fails -- a network error, a non-200, a body that is not the list -- then the API
+contributes nothing this run: the block is exactly what the documentation alone produced,
+nothing is added and nothing is dropped, and the run reports the check it could not make
+as an `unconfirmed: ` note, on the same channel the batch discount uses.
 
 ## The batch figures are worked out, and say so
 
@@ -180,4 +227,7 @@ python3 scripts/providers/mistral/scrape.py --out-dir .ci-out --offline tests/fi
 ```
 
 `--offline` serves every URL from the committed fixtures and refuses any URL the manifest
-does not name, so a test cannot reach the network by accident.
+does not name, so a test cannot reach the network by accident. `--offline-api <file>`
+serves the API's payload the same way, and is read only when `MISTRAL_API_KEY` is set --
+offline, a run with a key must never open a socket, so the answer comes from the file; a
+file that cannot be read is the offline form of a request that failed.
