@@ -202,7 +202,7 @@ Ultrafast
 | gpt-6-astra | $60.00 | $300.00 | $6.00 | $75.00 | $150.00 | $120.00 | $450.00 | $12.00 | $150.00 | $300.00 |
 | gpt-6.1-sol | $12.00 | $60.00 | $0.60 | $15.00 | $30.00 | $24.00 | $90.00 | $1.20 | $30.00 | $60.00 |
 
-Short context: ≤272K input tokens. Long context: >272K input tokens.
+Use **Short** for up to 272,000 input tokens. Above that, use **Long** where available.
 
 
 For GPT-6.2 Astra and GPT-6.2 Sol, Ultrafast costs 3 times the Standard rate through February 28, 2027, and 6 times the Standard rate starting March 1, 2027 (Pacific time).

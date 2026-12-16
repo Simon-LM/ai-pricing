@@ -138,16 +138,40 @@ def model_id(cell: str, where: str) -> str:
     return cell
 
 
+def _tokens(stated: str) -> int:
+    """A token count as the page writes it: "272K" and "272,000" are the same number."""
+    if stated.endswith("K"):
+        return int(stated[:-1]) * 1000
+    return int(stated.replace(",", ""))
+
+
 def long_context_threshold(text: list[str], mapping: JSONDict) -> int | None:
-    """N + 1 from "Short context: ≤NK input tokens. Long context: >NK input tokens.": a
-    prompt of N thousand tokens is still billed at the short context rates."""
+    """N + 1 from the sentence that bounds short context: a prompt of N tokens is still
+    billed at the short context rates, and N + 1 is the first billed at the long ones.
+
+    The page has stated that bound two ways, in the same number of tokens: "Short
+    context: ≤272K input tokens. Long context: >272K input tokens." until 2026-12-16,
+    and "Use **Short** for up to 272,000 input tokens. Above that, use **Long** where
+    available." since."""
     pattern = re.compile(cast(str, mapping["long_context_note"]))
-    sizes = {(m["short"], m["long"]) for line in text for m in pattern.finditer(line)}
-    if not sizes:
+    limits = {_tokens(m["limit"]) for line in text for m in pattern.finditer(line)}
+    if not limits:
         return None
-    if len(sizes) > 1 or any(short != long for short, long in sizes):
-        raise ScrapeError(f"the page states the long context threshold in two ways: {sorted(sizes)}.")
-    return int(sizes.pop()[0]) * 1000 + 1
+    if len(limits) > 1:
+        raise ScrapeError(f"the page states the long context threshold in two ways: {sorted(limits)}.")
+    return limits.pop() + 1
+
+
+def entire_request_models(text: list[str], mapping: JSONDict) -> set[str]:
+    """The models the page says the Long rates apply to the whole request for.
+
+    One sentence, on the page since 2026-12-16: "For [GPT‑6.3 Astra](.../models/
+    gpt-6.3-astra), Long rates apply to the entire request." The id is read from the
+    link's own address, which is the id the page's tables state; the label beside it is
+    display text, carrying a non-breaking hyphen, and is no id at all.
+    """
+    pattern = re.compile(cast(str, mapping["long_context_entire_request_note"]))
+    return {m["id"] for line in text for m in pattern.finditer(line)}
 
 
 # --------------------------------------------------------------------------------------
@@ -169,13 +193,13 @@ def read_context(table: Table, spec: JSONDict, threshold: int | None) -> Rows:
     """Model | five short context prices | five long context prices."""
     where = f"{table.section} / {table.speed}"
     fields = cast("list[str]", spec["fields"])
-    annotation = re.compile(r"\s*\(<(?P<size>[0-9]+)K context length\)$")
+    annotation = re.compile(r"\s*\(<(?P<size>[0-9,]+K?) context length\)$")
     rows: Rows = {}
     for cells in table.rows:
         name = cells[0]
         stated = annotation.search(name)
         if stated:
-            if threshold is None or int(stated["size"]) * 1000 + 1 != threshold:
+            if threshold is None or _tokens(stated["size"]) + 1 != threshold:
                 raise ScrapeError(f"{where}: {name!r} names a context length the page's note does not state.")
             name = name[: stated.start()]
         key = model_id(name, where)
@@ -445,6 +469,12 @@ def extract_models(page: str, mapping: JSONDict) -> tuple[dict[str, JSONDict], l
     for key, entry in products.items():
         out[key] = {k: (check_price(f"{PROVIDER_ID}/{key}", k, float(v)) if isinstance(v, Decimal) else v)
                     for k, v in entry.items()}
+    for key in sorted(entire_request_models(text, mapping)):
+        if key not in out:
+            notes.append(f"{key}: the page says its Long rates apply to the entire request, and this "
+                         f"run publishes no entry under that id; the claim is not published")
+            continue
+        out[key]["long_context_entire_request"] = True
     return out, notes
 
 

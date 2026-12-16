@@ -64,6 +64,7 @@ https://raw.githubusercontent.com/Simon-LM/ai-pricing/main/pricing.schema.json
 | `retires_on` | The day the provider states this entry will be withdrawn. Optional: written only where the source states the date, and acted on: see below. |
 | `batch_derived` | Present when a `_batch` figure was **worked out** from a rule the source states in words, rather than read. Its text says the rule. |
 | `long_context_threshold` | Present exactly when the entry carries a `_long_context` price: the prompt size, in tokens, from which a whole request is billed at those prices. |
+| `long_context_entire_request` | Present, and always `true`, where the source **states** that its long rates apply to the entire request once it passes `long_context_threshold`, rather than only to the part of it past it. Absent means the source says nothing, not that it says the opposite. |
 
 Every other field is a price, a plain number, in the unit its name says.
 
@@ -179,6 +180,12 @@ entry then carries both rates and the size:
 The threshold is the first prompt size billed at the higher rate: 200001 means a prompt
 of 200,000 tokens is still billed at the lower one. The two suffixes combine in that
 order: `in_per_mtok_batch_long_context`.
+
+**`long_context_entire_request` is what the source says about the whole request.** It is
+read off the source's own sentence and written only where it states one: the entry whose
+long rates are billed on the **entire** request once it passes the threshold, rather than
+only on the part of it past that size. Absent means the source says nothing either way --
+not that it says the opposite.
 
 **`batch_derived` says a `_batch` figure was worked out.** Most sources state their batch
 rates and they are read as stated. Mistral states one sentence, "We offer a 50% discount

@@ -11,13 +11,23 @@ other providers' scrapers (see provider_runner).
 
 THE SOURCE IS THE PAGE'S MARKDOWN, <https://aistudio.google.com/docs/pricing.md>, which
 Google serves beside the rendered page: the rendered page builds its tables in the
-browser, the Markdown holds them all. It is Markdoc: one `##` section per model or family,
-a line naming the model ids, then one table per tab ("Standard", "Batch", "Flex",
-"Priority", "Contributor"), each row a feature ("Input price", "Output price"...) with a
-free tier cell and a paid tier cell. A row's name is what it says before any parenthesis:
-Google qualifies the input row as it adds what that row covers, and each of those labels
-is one price for every kind it names, so the qualifier is dropped rather than parsed (see
+browser, the Markdown holds them all. It is one `##` section per model or family, a line
+naming the model ids, then one table per tab ("Standard", "Batch", "Flex", "Priority",
+"Contributor"), each row a feature ("Input price", "Output price"...) with a free tier
+cell and a paid tier cell. A row's name is what it says before any parenthesis: Google
+qualifies the input row as it adds what that row covers, and each of those labels is one
+price for every kind it names, so the qualifier is dropped rather than parsed (see
 `feature_spec`).
+
+THE TABLES COME IN TWO FORMS AND BOTH ARE READ. The page used to write each tab as a
+Markdoc `{% tab title="..." %}` block holding a `{% table %}` block, and now serves the
+same tables as raw HTML -- on 2026-12-16, 94 `<table>` elements and no `{% table %}` at
+all, which is what stopped this from reading anything. The page may revert, so the
+Markdoc form is still read. The section heading states its anchor either way, as
+`{% id="..." %}` or `{#...}`; the tabs are `{% tab title="..." %}` blocks in one form and
+the tab's own label on a line of its own ("Standard", "Batch") in the other. Either form
+has to arrive at the same rows of strings for the code below, which is why both are read
+in `_tab_bodies`/`_table_rows` and nowhere else.
 
 THE PAID TIER CELL IS PROSE, read clause by clause. A clause is a dollar figure and what
 follows it, up to the next one:
@@ -46,6 +56,7 @@ import re
 import sys
 from dataclasses import dataclass
 from decimal import Decimal
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import cast
 
@@ -65,9 +76,12 @@ DEFAULT_CURRENT = REPO_ROOT / "pricing.json"
 CLI_SUMMARY = "Read Google's public Gemini API pricing page and work out what providers.google should say."
 
 _MODEL_ID = re.compile(r"\[`(?P<id>[a-z0-9][a-z0-9.\-]*)`\]\(/docs/models/")
-_SECTION_ID = re.compile(r'\{%\s*id="(?P<id>[a-z0-9.\-]+)"\s*%\}')
+# The section's anchor: `## Gemini 4 Carbon {#gemini-4-carbon}` as the page writes it now,
+# and `## Gemini 4 Argon  {% id="gemini-4-argon" %}` as Markdoc wrote it before.
+_SECTION_ID = re.compile(r'(?:\{%\s*id="|\{#)(?P<id>[a-z0-9.\-]+)(?:"\s*%\}|\})')
 _TAB = re.compile(r'\{%\s*tab title="(?P<title>[^"]+)"\s*%\}(?P<body>.*?)\{%\s*/tab\s*%\}', re.S)
 _TABLE = re.compile(r"\{%\s*table\s*%\}(?P<body>.*?)\{%\s*/table\s*%\}", re.S)
+_HTML_TABLE = re.compile(r"<table>.*?</table>", re.S | re.I)
 _ROW_BREAK = re.compile(r"\n\s*---\s*\n")
 _ITEM = re.compile(r"(?m)^\s*\* ")
 _DATE = r"[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4}"
@@ -88,6 +102,154 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# The elements that hold the cells rather than sit inside one, so an element boundary a
+# cell sees always comes from something else and is worth a space. Named the way the
+# Anthropic scraper names them, and for the reason it states there: the page wraps a
+# price's unit, or a footnote's marker, in an element this has never seen, and two runs of
+# text welded together ("$0.10Implicit caching only") are not the words the cell holds.
+_STRUCTURE = ("table", "thead", "tbody", "tr", "td", "th")
+
+
+def _unmarked(text: str) -> str:
+    """One cell's text, with the page's footnote markers taken out of it.
+
+    The page used to write the marker a table's footnote hangs off as Markdoc
+    `{% sup %}*{% /sup %}`, which `clean()` drops whole. It now writes the marker itself,
+    as a bare run of `*` right after the word it marks -- "Grounding with Google Search*",
+    "$0.10 per song*", "$3.50 or $0.0053/min* (audio)", "and $0.113 per 4K image*." -- and
+    that has to go the same way, or a price is left followed by words no clause of a cell
+    can read ("after $3.50, '* (audio)' is not a clause this can read", 2026-12-16).
+
+    The page writes emphasis with `*` as well, and `clean()` keeps that, so the two are
+    told apart the way the page writes them: an emphasis run is one of a pair around its
+    phrase ("*Same as Standard* $0.20, ...", "billed as **Output tokens** when created"),
+    and a marker stands alone. The runs are paired up from the left, and the one a pair
+    never reached is dropped. Every cell of the page as served on 2026-12-16 comes out of
+    this the same as `clean()` leaves its Markdoc counterpart.
+    """
+    runs = list(re.finditer(r"\*+", text))
+    if len(runs) % 2:
+        last = runs[-1]
+        text = text[: last.start()] + text[last.end():]
+    return text.strip()
+
+
+class _Cell:
+    """One `<td>`/`<th>`: its text, joined the way `clean()` joins a Markdoc cell's lines."""
+
+    def __init__(self) -> None:
+        self.parts: list[str] = []
+
+    def text(self) -> str:
+        return _unmarked(re.sub(r"\s+", " ", "".join(self.parts)).strip())
+
+
+class _Tables(HTMLParser):
+    """Every `<table>` in a fragment: its rows, each a list of cells in page order.
+
+    Adapted from the reader of the same name in the Anthropic scraper, which the HTML form
+    of this page needs for the same reason it does: a cell's text is spread over lines with
+    blank lines around it ("<td>\\n\\nNot available\\n\\n</td>"), and it is the cell's own
+    text nodes, joined, that hold the words -- not the whitespace the page indents them
+    with. Comments are dropped. A nested table is not expected here and would be read into
+    its parent.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tables: list[list[list[_Cell]]] = []
+        self._depth = 0
+        self._row: list[_Cell] | None = None
+        self._cell: _Cell | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "table":
+            self._depth += 1
+            if self._depth == 1:
+                self.tables.append([])
+        elif self._depth and tag == "tr":
+            self._row = []
+            self.tables[-1].append(self._row)
+        elif self._depth and tag in ("td", "th") and self._row is not None:
+            self._cell = _Cell()
+            self._row.append(self._cell)
+        elif self._cell is not None and tag not in _STRUCTURE:
+            self._cell.parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "table" and self._depth:
+            self._depth -= 1
+        elif tag in ("td", "th"):
+            self._cell = None
+        elif tag == "tr":
+            self._row = None
+        elif self._cell is not None and tag not in _STRUCTURE:
+            self._cell.parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self._cell is not None:
+            self._cell.parts.append(data)
+
+
+def _html_tables(fragment: str) -> list[list[list[_Cell]]]:
+    """The tables of one HTML fragment, in page order."""
+    parser = _Tables()
+    parser.feed(fragment)
+    parser.close()
+    return parser.tables
+
+
+def _table_rows(text: str) -> list[list[str]]:
+    """The first table in `text`, in whichever form the page serves it, as rows of cells.
+
+    The Markdoc form: a `{% table %}` block, one row per `\\n---\\n`-separated part, one
+    cell per `* ` item. The HTML form: a `<table>` element, one row per `<tr>`, one cell
+    per `<td>`/`<th>`, no separator row at all. Both come out as the same rows of strings,
+    which is all the code below this line ever sees.
+    """
+    markdoc = _TABLE.search(text)
+    if markdoc is not None:
+        rows: list[list[str]] = []
+        for row in _ROW_BREAK.split(markdoc["body"]):
+            cells = [clean(cell) for cell in _ITEM.split("\n" + row)[1:]]
+            if cells:
+                rows.append(cells)
+        return rows
+    element = _HTML_TABLE.search(text)
+    if element is None:
+        return []
+    found = _html_tables(element[0])
+    return [[clean(cell.text()) for cell in row] for row in (found[0] if found else []) if row]
+
+
+def _tab_bodies(body: str, tab_names: list[str]) -> list[tuple[str, str]]:
+    """Each tab of a section, and the text holding its table, in both the forms served.
+
+    The Markdoc form states them as `{% tab title="..." %}` blocks. The HTML form states
+    each tab's label on a line of its own -- "Standard", "Batch" -- then its table, past a
+    note where the tab carries one (the Contributor tab does). Which labels to look for is
+    the mapping's business: `speeds` already names every tab this repository reads, and a
+    name it lists is never a line of a table's own text. A section that states no tab at
+    all -- one table and no label, as the Live and Lyria sections write it -- is the
+    Standard tab, which is also what the Markdoc form falls back to with no `{% tab %}`.
+
+    A tab Google renames is not read by the HTML form: its label is not one the mapping
+    names, so its table is not split off the tab before it. The Markdoc form reports such a
+    tab, and the run's entry floor is what catches the HTML form's.
+    """
+    found = [(tab["title"], tab["body"]) for tab in _TAB.finditer(body)]
+    if found:
+        return found
+    labels = "|".join(sorted(re.escape(name) for name in tab_names))
+    parts = re.split(r"(?m)^(" + labels + r")$", body)
+    if len(parts) == 1:
+        return [("Standard", body)]
+    # What precedes the first label, then a label and its body alternately. The part before
+    # the first label holds a table only for a section that writes one without a label, and
+    # is dropped there like any other text with no table in it.
+    return [("Standard", parts[0])] + list(zip(parts[1::2], parts[2::2]))
+
+
 @dataclass
 class Section:
     title: str
@@ -96,7 +258,9 @@ class Section:
     tabs: dict[str, list[list[str]]]
 
 
-def sections(page: str) -> list[Section]:
+def sections(page: str, mapping: JSONDict) -> list[Section]:
+    """The page's sections, each with the rows of the table under every tab it states."""
+    tab_names = list(cast("dict[str, str | None]", mapping["speeds"]))
     out: list[Section] = []
     for chunk in re.split(r"(?m)^## ", page)[1:]:
         title_line, _, body = chunk.partition("\n")
@@ -108,17 +272,10 @@ def sections(page: str) -> list[Section]:
         id_line = body[start:body.find("*", start + 1)] if start >= 0 else ""
         ids = list(dict.fromkeys(m["id"] for m in _MODEL_ID.finditer(id_line)))
         tabs: dict[str, list[list[str]]] = {}
-        found_tabs = list(_TAB.finditer(body))
-        for title_tab, tab_body in ([(t["title"], t["body"]) for t in found_tabs] or [("Standard", body)]):
-            table = _TABLE.search(tab_body)
-            if table is None:
-                continue
-            rows = []
-            for row in _ROW_BREAK.split(table["body"]):
-                cells = [clean(c) for c in _ITEM.split("\n" + row)[1:]]
-                if cells:
-                    rows.append(cells)
-            tabs[title_tab] = rows
+        for title_tab, tab_body in _tab_bodies(body, tab_names):
+            rows = _table_rows(tab_body)
+            if rows:
+                tabs[title_tab] = rows
         out.append(Section(title, anchor["id"] if anchor else "", ids, tabs))
     return out
 
@@ -363,7 +520,7 @@ def extract_models(page: str, mapping: JSONDict, day: dt.date) -> tuple[dict[str
     by_speed: dict[str, dict[str, JSONDict]] = {}
     products: dict[str, JSONDict] = {}
     notes: list[str] = []
-    for section in sections(page):
+    for section in sections(page, mapping):
         if section.anchor in skipped:
             continue
         if section.anchor == mapping["tools_section"]:

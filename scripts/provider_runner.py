@@ -132,7 +132,10 @@ def build_provider_block(models: dict[str, JSONDict], checked_utc: str, updated:
     are current ones. `batch_derived` sits beside the price fields it explains, and
     says they were worked out from a rule the source states in words rather than read
     off it -- so it must travel with them, or a consumer would take a derived figure for
-    a stated one.
+    a stated one. `long_context_threshold` and `long_context_entire_request` travel with
+    the long context prices they qualify: the size from which those rates apply, and,
+    where the source states it, that they apply to the whole request rather than only to
+    the part of it past that size.
     """
     ordered_models: dict[str, JSONDict] = {}
     for model_id in sorted(models):
@@ -145,6 +148,8 @@ def build_provider_block(models: dict[str, JSONDict], checked_utc: str, updated:
             ordered["batch_derived"] = entry["batch_derived"]
         if "long_context_threshold" in entry:
             ordered["long_context_threshold"] = entry["long_context_threshold"]
+        if entry.get("long_context_entire_request") is True:
+            ordered["long_context_entire_request"] = True
         if entry.get("free") is True:
             ordered["free"] = True
         if entry.get("deprecated") is True:

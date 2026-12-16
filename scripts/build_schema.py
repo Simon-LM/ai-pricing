@@ -192,6 +192,16 @@ def build() -> dict[str, Any]:
                     "billed at the '_long_context' prices beside it instead of the plain ones."
                 ),
             },
+            "long_context_entire_request": {
+                "const": True,
+                "description": (
+                    "Present, and only ever true, when the source states that for this "
+                    "entry the '_long_context' prices apply to the ENTIRE request once it "
+                    "passes 'long_context_threshold', rather than only to the part of it "
+                    "past it. Written where the source says so and nowhere else: absent "
+                    "means the source says nothing, not that it says the opposite."
+                ),
+            },
             **{field: _price_property(field) for field in validate.KNOWN_PRICE_FIELDS},
         },
         "dependentRequired": {field: ["long_context_threshold"] for field in validate.LONG_CONTEXT_FIELDS},

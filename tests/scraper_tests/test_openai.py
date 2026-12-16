@@ -8,6 +8,15 @@ That capture is the one where the page headed the Flex tab with a `### Flex pric
 heading rather than `#### Flex`, stated Ultrafast's promotion and list prices in two
 tables under one speed, and split the legal models into `(short context)` and
 `(long context)` rows: the three shapes the tests below pin.
+
+One sentence of it is not the 2026-11-18 wording: the long context note is the one the
+page carries since 2026-12-16, "Use **Short** for up to 272,000 input tokens. Above that,
+use **Long** where available." (it read "Short context: ≤272K input tokens. Long context:
+>272K input tokens." until then: the same threshold, written another way). The rest of
+the capture is untouched. The sentence the page added beside it -- saying the long rates
+apply to the entire request for one model -- is deliberately left out of the capture and
+put back by the tests that pin it, so that a model named in it cannot change what every
+other test in this file publishes.
 """
 
 from __future__ import annotations
@@ -39,6 +48,15 @@ MAPPING = json.loads(MAPPING_JSON.read_text(encoding="utf-8"))
 PRICING_JSON = published_file()
 
 FIXED_NOW = "2026-11-10T10:00:00Z"
+
+# The page's long context note, as it has read since 2026-12-16, and the rule it states
+# beside it for one model. Both are put into a copy of the fixture by the tests that pin
+# them; the fixture itself carries the note and not the rule.
+NOTE = "Use **Short** for up to 272,000 input tokens. Above that, use **Long** where available."
+ENTIRE_REQUEST = (" For [GPT‑6 Astra](https://developers.openai.com/api/docs/models/gpt-6-astra),"
+                  " Long rates apply to the entire request.")
+ENTIRE_REQUEST_UNPRICED = ("For [GPT‑9.9 Vega](https://developers.openai.com/api/docs/models/"
+                           "gpt-9.9-vega), Long rates apply to the entire request.")
 
 
 class ScrapeTestCase(unittest.TestCase):
@@ -293,9 +311,16 @@ class TestFailures(ScrapeTestCase):
         self.assert_failed(code, stderr, "'2.50 USD' is not a price this can read")
 
     def test_long_context_prices_without_the_note(self) -> None:
-        page = self.edited("Short context: ≤272K input tokens. Long context: >272K input tokens.", "")
+        page = self.edited(NOTE, "")
         code, _, stderr = self.run_scrape(page)
         self.assert_failed(code, stderr, "no note saying where long context starts")
+
+    def test_a_threshold_stated_in_two_ways(self) -> None:
+        """Which sentence bounds the short rates is not something to guess at: two of
+        them, stating different sizes, fail the run rather than pick one."""
+        page = self.edited(NOTE, f"{NOTE} Use **Short** for up to 128,000 input tokens.")
+        code, _, stderr = self.run_scrape(page)
+        self.assert_failed(code, stderr, "states the long context threshold in two ways: [128000, 272000]")
 
     def test_a_context_length_the_note_does_not_state(self) -> None:
         page = self.edited("| gpt-5.5 (<272K context length) | $5.00", "| gpt-5.5 (<200K context length) | $5.00")
@@ -338,6 +363,39 @@ class TestNotes(ScrapeTestCase):
         code, _, stderr = self.run_scrape(page)
         self.assertEqual(code, 0, stderr)
         self.assertIn("gpt-5.4-nano: batch prices, and no standard price", self.notes())
+
+    def test_the_entire_request_rule_for_a_model_the_page_does_not_price(self) -> None:
+        """The page can state that rule for a model this run publishes nothing about, as
+        it prices no entry of that id. Nothing in the file is missing the flag then, so
+        the run says so and carries on rather than fail a day's check over a sentence
+        about an entry nobody could read."""
+        page = self.edited(NOTE, f"{NOTE} {ENTIRE_REQUEST_UNPRICED}")
+        code, _, stderr = self.run_scrape(page)
+        self.assertEqual(code, 0, stderr)
+        self.assertIn("gpt-9.9-vega: the page says its Long rates apply to the entire request",
+                      self.notes())
+
+
+class TestTheLongContextNote(ScrapeTestCase):
+    """The note the page reworded on 2026-12-16, and the rule it states beside it."""
+
+    def test_the_threshold_comes_from_the_new_wording(self) -> None:
+        """The fixture carries that wording. "Up to 272,000 input tokens" means 272,001 is
+        the first size billed at the long context rates."""
+        code, _, stderr = self.run_scrape()
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.published()["gpt-6-sol"]["long_context_threshold"], 272001)
+
+    def test_the_rule_is_published_on_the_model_it_names(self) -> None:
+        page = self.edited(NOTE, f"{NOTE}{ENTIRE_REQUEST}")
+        code, _, stderr = self.run_scrape(page)
+        self.assertEqual(code, 0, stderr)
+        models = self.published()
+        self.assertIs(models["gpt-6-astra"]["long_context_entire_request"], True)
+        self.assertNotIn("long_context_entire_request", models["gpt-6-astra (ultrafast)"],
+                         "the rule names the model, not each of the speeds it is sold at")
+        self.assertNotIn("long_context_entire_request", models["gpt-6-sol"],
+                         "the page states it for one model, and this one is not it")
 
 
 class TestMapping(unittest.TestCase):

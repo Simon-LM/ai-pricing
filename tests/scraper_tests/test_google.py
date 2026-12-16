@@ -1,10 +1,18 @@
 """Tests for scripts/providers/google/scrape.py.
 
-The fixture is Google's Gemini API pricing page as Markdown, `pricing.md`, as served on
-2026-11-10, whole. The figures asserted below were read off that page by a human. Runs are
-dated 2026-11-10 unless a test says otherwise: some prices on the page hold "through" one
-date and others "starting" the next, and the one published is the one valid on the run's
-date.
+`pricing_ok.md` is Google's Gemini API pricing page as Markdown, `pricing.md`, as served
+on 2026-11-10, whole, in the form the page wrote its tables in then: a Markdoc
+`{% tab title="..." %}` block per tab, holding a `{% table %}` block per table. The figures
+asserted below were read off that page by a human. Runs are dated 2026-11-10 unless a test
+says otherwise: some prices on the page hold "through" one date and others "starting" the
+next, and the one published is the one valid on the run's date.
+
+`pricing_html.md` is the page in the form it serves its tables in now: raw HTML. It is a
+hand-cut slice of the page as served on 2026-12-16, when all 94 tables came back as
+`<table>` elements and no `{% table %}` at all, which is the shape change that stopped the
+daily run (`FAILED: only 0 entries read. The page changed shape; refusing to publish so
+few.`, #160, run 49711182226). Every figure in it, and every cell's text, reads the same
+off the whole page; the tests below assert what it yields.
 """
 
 from __future__ import annotations
@@ -36,6 +44,10 @@ MAPPING = json.loads(MAPPING_JSON.read_text(encoding="utf-8"))
 PRICING_JSON = published_file()
 
 FIXED_NOW = "2026-11-10T10:00:00Z"
+# The day the failure of #160 was raised against, and the page's form on it: the HTML
+# tables the slice holds. Its figures hold whenever it is read on.
+PRICING_HTML = FIXTURES / "pricing_html.md"
+SERVED_HTML = "2026-12-16T06:00:00Z"
 
 
 class ScrapeTestCase(unittest.TestCase):
@@ -53,10 +65,11 @@ class ScrapeTestCase(unittest.TestCase):
         self.current_bytes = self.current.read_bytes()
         self.page = PRICING_OK.read_text(encoding="utf-8")
 
-    def run_scrape(self, page: str | None = None, now: str = FIXED_NOW) -> tuple[int, str, str]:
+    def run_scrape(self, page: str | None = None, now: str = FIXED_NOW,
+                   mapping: Path = MAPPING_JSON) -> tuple[int, str, str]:
         source = self.tmp / "pricing.md"
         source.write_text(self.page if page is None else page, encoding="utf-8")
-        argv = ["--out-dir", str(self.out_dir), "--current", str(self.current), "--mapping", str(MAPPING_JSON),
+        argv = ["--out-dir", str(self.out_dir), "--current", str(self.current), "--mapping", str(mapping),
                 "--html", str(source), "--now", now]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -258,6 +271,200 @@ class TestARowIsReadByItsShape(ScrapeTestCase):
         self.assertEqual(code, 0, stderr)
         self.assertIn("a row 'Admission price (text, image, video)' the mapping does not name; not read",
                       self.notes())
+
+
+class TestTheHTMLForm(ScrapeTestCase):
+    """The page in the form it serves its tables in now, read end to end.
+
+    The slice prices six models and the rows of the tools table, and every figure below is
+    the page's own, as served on 2026-12-16.
+    """
+
+    # The models the slice's sections price. Its tools rows are priced the same as in the
+    # baseline (they are the same page section), so they are not among the entries it adds.
+    SLICE_MODELS = {"gemini-4-carbon", "gemini-4-carbon (flex)", "gemini-4-carbon (priority)",
+                    "gemini-4-live", "gemini-4-live-translate", "lyria-4"}
+
+    def setUp(self) -> None:
+        super().setUp()
+        # The entry floor is the whole page's, and the fixture is a slice of it: a floor the
+        # slice cannot clear stops the run before any table is read, which is not what these
+        # tests are about. Lowered for these runs only. The floor itself is
+        # `TestFailures.test_too_few_entries`, and the whole page's is what the Markdoc
+        # fixture's runs clear.
+        self.mapping = self.tmp / "mapping.json"
+        self.mapping.write_text(json.dumps({**MAPPING, "min_entries": 1}), encoding="utf-8")
+        code, _, stderr = self.run_scrape(PRICING_HTML.read_text(encoding="utf-8"),
+                                          now=SERVED_HTML, mapping=self.mapping)
+        self.assertEqual(code, 0, stderr)
+        self.models = self.published()
+        self.notes_text = self.notes()
+
+    def test_a_page_whose_tables_are_html_yields_its_sections_entries(self) -> None:
+        """The shape change that stopped the daily run on 2026-12-16 (#160, run 49711182226):
+        the page came back with all 94 of its tables as `<table>` and no `{% table %}` at
+        all, so the run read no entries and stopped at "only 0 entries read. The page changed
+        shape; refusing to publish so few." Read in this form, every section of the slice is
+        priced -- and nothing is read that the slice does not hold."""
+        baseline = json.loads(BASELINE_JSON.read_text(encoding="utf-8"))["providers"]["google"]["models"]
+        self.assertEqual(set(self.models) - set(baseline), self.SLICE_MODELS)
+
+    def test_the_standard_table_is_the_model_entry(self) -> None:
+        """`Input price` $4.00, `Output price (including thinking tokens)` $20.00, `Context
+        caching price` "$0.20 Implicit caching only (explicit caching is not supported).",
+        and the Batch tab's prices on the batch fields."""
+        self.assertEqual(self.models["gemini-4-carbon"],
+                         {"display_name": "gemini-4-carbon", "in_per_mtok": 4.0, "out_per_mtok": 20.0,
+                          "cache_read_per_mtok": 0.2, "in_per_mtok_batch": 2.0, "out_per_mtok_batch": 10.0,
+                          "cache_read_per_mtok_batch": 0.1})
+
+    def test_the_flex_and_priority_tables_are_entries_of_their_own(self) -> None:
+        self.assertEqual(self.models["gemini-4-carbon (flex)"],
+                         {"display_name": "gemini-4-carbon (flex)", "api_ids": ["gemini-4-carbon"],
+                          "in_per_mtok": 2.0, "out_per_mtok": 10.0, "cache_read_per_mtok": 0.1})
+        self.assertEqual(self.models["gemini-4-carbon (priority)"],
+                         {"display_name": "gemini-4-carbon (priority)", "api_ids": ["gemini-4-carbon"],
+                          "in_per_mtok": 7.2, "out_per_mtok": 36.0, "cache_read_per_mtok": 0.36})
+
+    def test_the_contributor_table_is_not_published(self) -> None:
+        """Invitation only: the mapping maps that tab to no speed. Its table states $2.00 and
+        $10.00, half the Standard rates, and is read nowhere."""
+        self.assertFalse([key for key in self.models if "contributor" in key])
+        self.assertEqual(self.models["gemini-4-carbon"]["in_per_mtok"], 4.0)
+
+    def test_a_section_stating_no_tab_is_read_as_its_standard_table(self) -> None:
+        """The Live section writes one table with no label above it: "$0.75 (text) $3.00 or
+        $0.005/min (audio) $1.00 or $0.002/min (image/video)"."""
+        self.assertEqual(self.models["gemini-4-live"],
+                         {"display_name": "gemini-4-live", "in_per_mtok": 0.75, "out_per_mtok": 4.5,
+                          "image_in_per_mtok": 1.0, "video_in_per_mtok": 1.0,
+                          "audio_in_per_mtok": 3.0, "audio_out_per_mtok": 12.0})
+
+    def test_a_footnote_marker_comes_out_of_the_word_it_marks(self) -> None:
+        """`$3.50 or $0.0053/min* (audio)`, and Lyria's `$0.10 per song*`. With the marker
+        left in, the run stops: "after $3.50, '* (audio)' is not a clause this can read"."""
+        self.assertEqual(self.models["gemini-4-live-translate"],
+                         {"display_name": "gemini-4-live-translate", "audio_in_per_mtok": 3.5,
+                          "audio_out_per_mtok": 21.0})
+        self.assertEqual(self.models["lyria-4"], {"display_name": "lyria-4", "per_song": 0.1})
+
+    def test_the_tools_section_is_read_by_the_anchor_it_states(self) -> None:
+        """`## Pricing for tools {#pricing-for-tools}`: the mapping knows that anchor, and a
+        run that missed it would read the section as a model section, or not at all."""
+        self.assertEqual(self.models["google_search (gemini 2.5)"]["per_1k_calls"], 35.0)
+        self.assertEqual(self.models["google_search (gemini 3 and newer)"]["per_1k_calls"], 14.0)
+        self.assertEqual(self.models["google_maps (gemini 2.5)"]["per_1k_calls"], 25.0)
+        self.assertEqual(self.models["google_maps (gemini 3 and newer)"]["per_1k_calls"], 14.0)
+
+    def test_no_row_and_no_section_of_the_slice_goes_unread(self) -> None:
+        """The notes hold the baseline's models that the slice does not price, each "no longer
+        offered by the source": that is the run keeping what it last saw, not a row it could
+        not read. Which of those models goes absent is not this fixture's business."""
+        self.assertNotIn("does not name", self.notes_text)
+        self.assertNotIn("with no price table", self.notes_text)
+
+
+class TestTheHTMLFormsTables(unittest.TestCase):
+    """The HTML form's tables as the reader hands them on: which section and tab each table
+    belongs to, and the rows of strings the code below the reader is given."""
+
+    def setUp(self) -> None:
+        page = PRICING_HTML.read_text(encoding="utf-8")
+        self.sections = {section.anchor: section for section in scrape.sections(page, MAPPING)}
+
+    def test_the_anchor_is_read_from_the_braces_the_page_states_it_in(self) -> None:
+        """`## Gemini 4 Carbon {#gemini-4-carbon}`, where Markdoc wrote `{% id="..." %}`. The
+        mapping names these anchors, to say which sections it does not read and which section
+        is the tools table, so a heading whose anchor is missed is read as a model section:
+        the tools table alone would fail the run, and the Notes section would be reported."""
+        self.assertEqual(list(self.sections),
+                         ["gemini-4-carbon", "gemini-4-live", "gemini-4-live-translate", "lyria-4",
+                          "pricing-for-tools", "notes"])
+        self.assertEqual(self.sections["gemini-4-carbon"].title, "Gemini 4 Carbon")
+        self.assertEqual(self.sections["gemini-4-carbon"].ids, ["gemini-4-carbon"])
+
+    def test_every_table_is_the_tab_whose_label_opens_it(self) -> None:
+        """The HTML form states a tab's label on a line of its own, where Markdoc wrapped it
+        in `{% tab title="..." %}`. Five labels, five tables: the Contributor one sits past a
+        note, and the table under the Priority label must not be read as the Contributor's."""
+        section = self.sections["gemini-4-carbon"]
+        self.assertEqual(list(section.tabs), ["Standard", "Batch", "Flex", "Priority", "Contributor"])
+        self.assertEqual(section.tabs["Priority"][1], ["Input price", "Not available", "$7.20"])
+        self.assertEqual(section.tabs["Contributor"][1], ["Input price", "Not available", "$2.00"])
+
+    def test_a_section_stating_no_tab_is_the_standard_one(self) -> None:
+        for anchor in ("gemini-4-live", "gemini-4-live-translate", "lyria-4"):
+            with self.subTest(section=anchor):
+                self.assertEqual(list(self.sections[anchor].tabs), ["Standard"])
+
+    def test_a_table_is_rows_of_cells(self) -> None:
+        """A row is a `<tr>`, a cell is a `<td>`/`<th>`, and there is no separator row between
+        them as the Markdoc form has. Downstream of the reader a table is only ever this: rows
+        of cells, each a flat string."""
+        self.assertEqual(self.sections["gemini-4-carbon"].tabs["Standard"], [
+            ["Feature", "Free Tier", "Paid Tier, per 1M tokens in USD"],
+            ["Input price", "Not available", "$4.00"],
+            ["Output price (including thinking tokens)", "Not available", "$20.00"],
+            ["Context caching price", "Not available",
+             "$0.20 Implicit caching only (explicit caching is not supported)."],
+            ["Grounding with Google Search", "Not available",
+             "5,000 free search requests per month (shared across all Gemini 3 and newer models), "
+             "then $14 per 1,000 requests (subject to a daily cap of 1,500 requests per day)."],
+            ["Used to improve our products", "Not available", "No"],
+        ])
+
+
+class TestACellOfTheHTMLForm(unittest.TestCase):
+    """One cell of the HTML form against the cell of the Markdoc form it replaces.
+
+    The page's footnote markers are why this is spelled out. Markdoc wrapped a marker in
+    `{% sup %}` and `clean()` drops the tag with what it held; the page now writes the marker
+    itself, as a run of `*` right after the word ("Grounding with Google Search*"), and the
+    same text has to come out. Its emphasis is `*` too, and `clean()` keeps that.
+    """
+
+    def cell(self, html: str) -> str:
+        """The words of one cell, as the table around it gives them up."""
+        table = f"<table><thead><tr><th>x</th></tr></thead><tbody><tr>{html}</tr></tbody></table>"
+        return scrape._table_rows(table)[1][0]
+
+    def equivalent(self, pairs: tuple[tuple[str, str], ...]) -> None:
+        for markdoc, html in pairs:
+            with self.subTest(cell=markdoc):
+                self.assertEqual(self.cell(html), scrape.clean(markdoc))
+
+    def test_a_marker_goes_the_way_clean_drops_its_markdoc_tag(self) -> None:
+        self.equivalent((
+            ("Grounding with Google Search{% sup %}*{% /sup %}",
+             "<td>\n\nGrounding with Google Search*\n\n</td>"),
+            ("$0.10 per song{% sup %}*{% /sup %}", "<td>\n\n$0.10 per song*\n\n</td>"),
+            ("$3.50 or $0.0053/min{% sup %}*{% /sup %} (audio)",
+             "<td>\n\n$3.50 or $0.0053/min* (audio)\n\n</td>"),
+            ("Paid Tier, per 1M tokens in USD{% sup %}*{% /sup %}",
+             "<td>\n\nPaid Tier, per 1M tokens in USD*\n\n</td>"),
+            ("Not available{% sup %}****{% /sup %}", "<td>\n\nNot available****\n\n</td>"),
+        ))
+
+    def test_emphasis_is_kept_the_way_clean_keeps_it(self) -> None:
+        """A marker stands alone; an emphasis run is one of a pair around its phrase, which is
+        how the two are told apart."""
+        self.equivalent((
+            ("*Same as Standard*    \n$0.10\n\nImplicit caching only (explicit caching is not supported).",
+             "<td>\n\n*Same as Standard*    \n$0.10\n\nImplicit caching only (explicit caching is not supported).\n\n</td>"),
+            ("billed as **Output tokens** when created",
+             "<td>\n\nbilled as **Output tokens** when created\n\n</td>"),
+        ))
+
+    def test_the_lines_of_a_cell_and_its_links_come_out_as_clean_leaves_them(self) -> None:
+        """A cell's text arrives spread over lines, blank lines around it and trailing spaces
+        after them; a two-paragraph cell reads as its paragraphs in one line."""
+        self.equivalent((
+            ("$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or $0.002/min (image/video)",
+             "<td>\n\n$0.75 (text)    \n$3.00 or $0.005/min (audio)    \n$1.00 or $0.002/min (image/video)\n\n</td>"),
+            ("$0.20   \nImplicit caching only (explicit caching is not supported).",
+             "<td>\n\n$0.20   \nImplicit caching only (explicit caching is not supported).\n\n</td>"),
+            ("[No](/docs/terms)", "<td>\n\n[No](/docs/terms)\n\n</td>"),
+        ))
 
 
 class TestTheRowLookup(unittest.TestCase):

@@ -69,13 +69,21 @@ fail the run, both stating `gpt-6.2-astra.in_per_mtok`.
 
 ## Long context
 
-The flagship tables price each model twice, "Short context: ≤272K input tokens. Long
-context: >272K input tokens." The second set is published in the `_long_context` fields,
-with `long_context_threshold` 272001: a prompt of 272,000 tokens is still billed at the
-short context rates. K is read as 1,000, as Perplexity's pages use it for the same
-OpenAI models. The threshold is read from that sentence on every run; a model name that
-carries its own, "gpt-5.5 (<272K context length)", must agree with it, and the note is
-not part of the id.
+The flagship tables price each model twice, "Use **Short** for up to 272,000 input
+tokens. Above that, use **Long** where available." The second set is published in the
+`_long_context` fields, with `long_context_threshold` 272001: a prompt of 272,000 tokens
+is still billed at the short context rates. K is read as 1,000, in the model names that
+state a size that way ("gpt-5.5 (<272K context length)") as on Perplexity's pages for
+the same OpenAI models. The threshold is read from that sentence on every run, which
+states the size in full since 2026-12-16 and as "≤272K" before that, in the same number
+of tokens either way. A model name that carries its own must agree with it, and the note
+is not part of the id.
+
+The same sentence states a rule for one model: "For GPT‑6.3 Astra, Long rates apply to
+the entire request." It is published as `long_context_entire_request` on the entry that
+sentence names, and nowhere else. The page states it for that one model and is silent
+about the rest, so the field is absent on them rather than false; it is read from the id
+in the sentence's own link, which is the id the tables state.
 
 The specialized models state long context the same way since 2026-11-18: a legal model
 has a `(short context)` row and a `(long context)` row, which become one entry, and the

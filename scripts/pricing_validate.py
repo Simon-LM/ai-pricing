@@ -244,6 +244,7 @@ NON_PRICE_ENTRY_FIELDS = (
     "api_ids",
     "batch_derived",
     "long_context_threshold",
+    "long_context_entire_request",
 )
 
 # The prices that apply past the threshold. A `_long_context` price means nothing
