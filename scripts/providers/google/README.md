@@ -32,6 +32,13 @@ That last label went unread for five days and `gemini-decision-1` was published 
 which is what the daily inventory note reported. A row whose label is unknown even then is
 reported, never guessed at.
 
+A row is read by its exact label first, and by the label with a trailing parenthesis
+dropped second, so a full label wins where the bare name means another row: the Live
+duplex writes `Context caching (thinking input)` for a cache rate on thinking tokens, and
+that is not the `Context caching price` row the rest of the page writes. A row that is not
+priced by the token at all -- the Live duplex session rate -- names the `field` to write
+into instead of a side of a call.
+
 ## The paid tier cell: prose, read clause by clause
 
 The prices are written as sentences, and each dollar figure is read with what follows it:
@@ -43,6 +50,8 @@ The prices are written as sentences, and each dollar figure is read with what fo
 | `$2.00 through November 30, 2026.` `$4.00 starting December 1, 2026.` | the price valid on the day of the run |
 | `$1.00 / 1,000,000 tokens per hour (storage price)` | `cache_storage_per_mtok_hour` |
 | `$0.039 per image`, `$0.08 per song` | `per_image`, `per_song` |
+| `$0.09 per minute, billed per second` | the field the mapping points that row at |
+| `$1.50 per 1M tokens` | a token price, when the cell states its own unit |
 
 The kind of token sets the field's prefix: none for text, `image_`, `audio_`, `video_`.
 A price with no kind stated is the text price.
@@ -51,8 +60,10 @@ A price with no kind stated is the text price.
 "or ~$0.015/min" where it rounds the figure it worked out, in a parenthesis "($0.00012
 per image)", or "Equivalent to $0.0336 per 1K image": the page's own footnotes say these
 are worked out from the token prices (for Transcribe, from 25 audio tokens a second).
-They are taken out before reading; the token prices are what is billed and what is
-published.
+A figure restated as the sum it is made of goes the same way -- the Live duplex writes
+`$0.105 per minute, billed per second ($0.09 audio + $0.015 video)`, and that parenthesis
+is the rate beside it taken apart, not a second price. All of them are taken out before
+reading; the rate itself is what is billed and what is published.
 
 **A figure this cannot place fails the run.** After a price, only its kinds of token,
 its prompt length, its dates and the words `mapping.json` lists in
@@ -70,6 +81,37 @@ Gemini 4 Argon at $2.00 per million input tokens through 2026-11-30, $4.00 from
 price published is the one valid on the day of the run (`provider_runner.run_date()`).
 The run fails if the dates leave a day with no price.
 
+## The Live duplex: two meters
+
+`gemini-live-duplex-1` is billed on session time and on thinking tokens, and the page
+states the second in the first's terms: "you pay for that reasoning as text input, cached
+input, and output tokens (including thoughts and function calls)". Its table therefore
+prices the session by the minute, in each state Google sells it in, and carries the
+thinking rates as the model's own token fields.
+
+| the page says | published as |
+| --- | --- |
+| `Session time: audio` `$0.09 per minute, billed per second` | `per_conversation_minute` |
+| `Session time: audio + video (1 FPS)` `$0.105 per minute, billed per second` | `per_video_conversation_minute` |
+| `Session time: standby` `$0.02 per minute (coming soon)` | `per_standby_conversation_minute` |
+| `Thinking input (text)` `$1.50 per 1M tokens` | `in_per_mtok` |
+| `Thinking output (including thoughts and function calls)` `$7.50 per 1M tokens` | `out_per_mtok` |
+| `Context caching (thinking input)` `$0.075 per 1M tokens (implicit caching only, 95% discount)` | `cache_read_per_mtok` |
+
+The session rows are the page's only prices that name their unit in the cell rather than
+in the column heading, and the only ones priced by the minute: the mapping names the
+field each goes into instead of a side of a call, and the unit that field's name states
+is checked against the unit the cell states.
+
+Audio and video the session already carries are not billed again as tokens, so a consumer
+reading this entry bills the minutes and the thinking tokens -- not both meters for the
+same second.
+
+**The standby rate is the one figure here Google states and has not switched on.** The
+page marks it "coming soon", and it is published because the page states it, with the
+provider's `updated` day as its only date: a consumer that bills it today bills a meter
+Google has not opened, and until it opens an idle session bills at the session rate.
+
 ## The tools
 
 | key | price on 2026-11-10 | free before it |
@@ -82,7 +124,9 @@ The run fails if the dates leave a day with no price.
 All in `per_1k_calls`. The free allowances have no field: they are only written here.
 Search grounding on Gemini 3 and newer models is also capped at 1,500 requests a day per
 project. Code execution, URL context, computer use and file search are billed as tokens
-(file search at the embedding model's rate): no price of their own.
+(file search at the embedding model's rate): no price of their own. Tool retrieval is the
+same statement -- "no separate charge", its tool list and schemas billed as input tokens
+per model pricing -- so its row is one the mapping knows and does not read.
 
 ## What is not published, and why
 

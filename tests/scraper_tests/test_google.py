@@ -48,6 +48,11 @@ FIXED_NOW = "2026-11-10T10:00:00Z"
 # tables the slice holds. Its figures hold whenever it is read on.
 PRICING_HTML = FIXTURES / "pricing_html.md"
 SERVED_HTML = "2026-12-16T06:00:00Z"
+# The Live duplex section of the page as served on 2026-12-17: the section Google has always
+# written with its unit in each cell rather than in the column heading, and the rows of its
+# tools table. Read the day the mapping learned to read those cells.
+LIVE_DUPLEX = FIXTURES / "live_duplex.md"
+SERVED_DUPLEX = "2026-12-17T06:00:00Z"
 
 
 class ScrapeTestCase(unittest.TestCase):
@@ -364,6 +369,76 @@ class TestTheHTMLForm(ScrapeTestCase):
         self.assertNotIn("with no price table", self.notes_text)
 
 
+class TestTheLiveDuplex(ScrapeTestCase):
+    """The Live duplex section, whose rows are meters and thinking-token rates.
+
+    The slice is `## Gemini Live Duplex 1 {#gemini-live-duplex-1}` and the tools table, cut
+    from the page as served on 2026-12-17: six rows the mapping had never named. Three are
+    session rates -- audio, audio + video at 1 FPS, and the standby rate Google states as
+    "coming soon" -- each priced by the minute and pointed at the field its unit names.
+    Three are thinking-token rates, which the page says are billed "as text input, cached
+    input, and output tokens", so they publish on the fields those sides already have.
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        # The slice cannot clear the whole page's entry floor, lowered for these runs only
+        # as in TestTheHTMLForm. The floor itself is TestFailures.test_too_few_entries.
+        self.mapping = self.tmp / "mapping.json"
+        self.mapping.write_text(json.dumps({**MAPPING, "min_entries": 1}), encoding="utf-8")
+        code, _, stderr = self.run_scrape(LIVE_DUPLEX.read_text(encoding="utf-8"),
+                                          now=SERVED_DUPLEX, mapping=self.mapping)
+        self.assertEqual(code, 0, stderr)
+        self.models = self.published()
+        self.notes_text = self.notes()
+
+    def test_the_duplex_entry_holds_its_meters_and_its_thinking_rates(self) -> None:
+        """The three session rows publish on the field their unit names, and the thinking
+        rows on the input, output and cache fields the page's own note points them at."""
+        self.assertEqual(self.models["gemini-live-duplex-1"],
+                         {"display_name": "gemini-live-duplex-1", "in_per_mtok": 1.5,
+                          "out_per_mtok": 7.5, "cache_read_per_mtok": 0.075,
+                          "per_conversation_minute": 0.09,
+                          "per_video_conversation_minute": 0.105,
+                          "per_standby_conversation_minute": 0.02})
+
+    def test_no_row_of_the_section_goes_unread(self) -> None:
+        """`Tool retrieval`, which states "No separate charge", is listed under
+        `tools_ignored`; no row of the section is reported. What the notes hold is the
+        baseline's models this slice does not price, each "no longer offered by the
+        source", as in TestTheHTMLForm."""
+        self.assertNotIn("does not name", self.notes_text)
+
+
+class TestAMeterRowTheMappingMismatches(ScrapeTestCase):
+    """The two ways a row pointed at a field by name can be wrong.
+
+    `Session time: audio` is priced by the minute and the mapping points it at
+    `per_conversation_minute`; `Thinking input` is priced in tokens and named by its side.
+    Either unit read as the other would publish a session rate as a token price, or the
+    reverse, so each is refused rather than placed by guess. The slice is smaller than the
+    whole page's entry floor, lowered for these runs only.
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.mapping = self.tmp / "mapping.json"
+        self.mapping.write_text(json.dumps({**MAPPING, "min_entries": 1}), encoding="utf-8")
+        self.page = LIVE_DUPLEX.read_text(encoding="utf-8")
+
+    def test_a_unit_the_field_does_not_state_stops_the_run(self) -> None:
+        page = self.edited("$0.09 per minute", "$0.09 per image")
+        code, _, stderr = self.run_scrape(page, now=SERVED_DUPLEX, mapping=self.mapping)
+        self.assert_failed(code, stderr, "the row is priced per image, and the mapping writes it "
+                                         "into per_conversation_minute")
+
+    def test_a_minute_row_the_mapping_leaves_sideless_stops_the_run(self) -> None:
+        page = self.edited("$1.50 per 1M tokens", "$1.50 per minute")
+        code, _, stderr = self.run_scrape(page, now=SERVED_DUPLEX, mapping=self.mapping)
+        self.assert_failed(code, stderr, "the row is priced per minute, and the mapping names no "
+                                         "unit field for it")
+
+
 class TestAnApproximateEquivalent(ScrapeTestCase):
     """The row that stopped the run on 2026-12-17: the Live section's image/video rate,
     which Google now writes "$1.00 or ~$0.015/min (image/video at 1 FPS)".
@@ -568,6 +643,9 @@ class TestMapping(unittest.TestCase):
                 self.assertIn(prefix + field, validate.KNOWN_PRICE_FIELDS)
         for field in scrape.UNIT_FIELDS.values():
             self.assertIn(field, validate.KNOWN_PRICE_FIELDS)
+        for spec in MAPPING["features"].values():
+            if "field" in spec:
+                self.assertIn(spec["field"], validate.KNOWN_PRICE_FIELDS)
 
     def test_contributor_is_not_published(self) -> None:
         self.assertIsNone(MAPPING["speeds"]["Contributor"])

@@ -39,10 +39,14 @@ follows it, up to the next one:
   $1.00 / 1,000,000 tokens per hour       the price of keeping a context cache
     (storage price)
   $0.039 per image, $0.08 per song        a price per item
+  $0.09 per minute, billed per second     a price per minute of a live session
+  $1.50 per 1M tokens                     a token price whose unit is written in the cell
 
 Estimates are taken out first and never published: "or $0.005/min", a parenthesis
-"($0.00012 per image)", and everything after "equivalent to". A dollar figure left that
-fits no clause fails the run: a price this cannot place is never guessed at.
+"($0.00012 per image)", everything after "equivalent to", and a figure restated as the
+sum it is made of, "($0.09 audio + $0.015 video)", which is the rate beside it taken
+apart rather than a second price. A dollar figure left that fits no clause fails the
+run: a price this cannot place is never guessed at.
 
 Usage:
     scripts/providers/google/scrape.py --out-dir .ci-out                    # live
@@ -300,6 +304,11 @@ def _date(text: str) -> dt.date:
     return dt.datetime.strptime(text, "%B %d, %Y").date()
 
 
+def known_prose(words: str, prose: set[str], patterns: list[re.Pattern[str]]) -> bool:
+    """Whether words after a figure are ones the mapping says carry no price of their own."""
+    return words in prose or any(pattern.fullmatch(words) for pattern in patterns)
+
+
 def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
     """Every price a paid tier cell states, estimates left out."""
     kinds_known = cast("dict[str, list[str]]", mapping["kinds"])
@@ -308,10 +317,18 @@ def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
     # Google states a per-minute equivalent beside some rates, and marks the ones it
     # rounds with `~`: "$3.00 or $0.005/min (audio)", "$1.00 or ~$0.015/min (image/video
     # at 1 FPS)" -- the tilde appeared on 2026-12-17 and stopped the run. None of it is
-    # read, there is no per-minute field, so both forms go, and the kinds the cell names
-    # are what the rate is published under.
+    # read: the equivalent is the page's own arithmetic on the rate beside it, and that
+    # rate is what is billed. A rate the page prices per minute outright -- "$0.09 per
+    # minute, billed per second", on the Live duplex session -- says so without the word
+    # "or", and is read, so it must not be swept up here.
+    #
+    # A figure restated as the sum it is made of goes the same way as the equivalents:
+    # "$0.105 per minute, billed per second ($0.09 audio + $0.015 video)" is the rate
+    # beside it taken apart, not a second price, and read as one its two parts would
+    # each land in the field the whole already fills.
     text = re.sub(r"\s+or\s+~?\$[0-9.]+\s*/\s*min", "", cell)
     text = re.sub(r"\(\$[0-9.]+ per [a-z]+\)", "", text)
+    text = re.sub(r"\s*\(\$[0-9.]+[^()$]*\+\s*\$[0-9.]+[^()$]*\)", "", text)
     text = re.split(r"(?i)equivalent to", text, maxsplit=1)[0]
     found: list[Clause] = []
     for match in re.finditer(r"\$(?P<amount>[0-9]+(?:\.[0-9]+)?)(?P<rest>[^$]*)", text):
@@ -319,13 +336,28 @@ def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
         unit = "mtok"
         storage = re.match(r"\s*/ 1,000,000 tokens per hour \(storage price\)", rest)
         per_item = re.match(r"\s*per (?P<item>image|song)\b", rest)
+        per_minute = re.match(r"\s*per minute\b", rest)
+        # Everywhere but one table the page states the token unit in the column heading
+        # ("Paid Tier, per 1M tokens in USD") and leaves the cell a bare figure. The Live
+        # duplex table heads its column "Paid Tier, in USD" instead and writes the unit in
+        # each cell ("$1.50 per 1M tokens"), which read as nothing until 2026-12-17.
+        per_mtok = re.match(r"\s*per (?:1M|1,000,000) tokens\b", rest)
         if storage:
             unit, rest = "storage", rest[storage.end():]
         elif per_item:
             unit, rest = per_item["item"], rest[per_item.end():]
+        elif per_minute:
+            unit, rest = "minute", rest[per_minute.end():]
+        elif per_mtok:
+            rest = rest[per_mtok.end():]
         kinds: list[str] = []
         stated = re.match(r"\s*\((?P<kinds>[^)]*)\)", rest)
-        if stated and unit == "mtok":
+        # A parenthesis straight after a figure is normally the kinds of token it prices
+        # ("$0.50 (audio)"), and a word it does not know fails the run. The Live duplex
+        # writes its caching note in that same place -- "$0.075 per 1M tokens (implicit
+        # caching only, 95% discount)" -- so a parenthesis the mapping already knows as
+        # prose is left where it is, for the check below to read as the note it is.
+        if stated and unit == "mtok" and not known_prose(stated.group(0).strip(), prose, prose_patterns):
             words = re.split(r"\s*/\s*|\s+and\s+", stated["kinds"].strip())
             for word in words:
                 if word not in kinds_known:
@@ -348,7 +380,7 @@ def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
         # A sentence Google varies within -- the discount an implicit caching note states
         # -- is named as a pattern instead, so the note is read whatever it says there.
         words = re.sub(r"\s+", " ", leftover).strip()
-        if words not in prose and not any(pattern.fullmatch(words) for pattern in prose_patterns):
+        if not known_prose(words, prose, prose_patterns):
             raise ScrapeError(f"{where}: after ${match['amount']}, {rest.strip()!r} is not a clause this can read.")
         found.append(Clause(Decimal(match["amount"]), unit, sorted(set(kinds)), tier, size,
                             _date(through.group(1)) if through else None,
@@ -370,10 +402,32 @@ def valid_on(found: list[Clause], day: dt.date) -> list[Clause]:
 FIELD_BY_SIDE = {"in": "in_per_mtok", "out": "out_per_mtok", "cache": "cache_read_per_mtok"}
 UNIT_FIELDS = {"storage": "cache_storage_per_mtok_hour", "image": "per_image", "song": "per_song"}
 
+# The unit a field's own name states, read off the end of it. This repository spells the
+# unit out in the key so that a consumer cannot apply a per-token price to a per-page
+# model; that same spelling is what lets a row the mapping points straight at a field --
+# Google's Live duplex session is priced by the minute, which is no side of a call -- be
+# checked against the unit the cell states. Only the units such a row can state are
+# listed: a field ending in anything else is a mapping mistake, reported, not guessed at.
+FIELD_UNITS = (("mtok", "_per_mtok"), ("minute", "_minute"))
 
-def row_fields(side: str, forced: list[str] | None, cell: str, mapping: JSONDict, day: dt.date,
-               where: str) -> tuple[dict[str, Decimal], int | None]:
-    """A row's prices as fields, and the threshold its prompt-length tiers state."""
+
+def field_unit(field: str) -> str | None:
+    """The unit a field's name states, or None if it states none this can read."""
+    for unit, suffix in FIELD_UNITS:
+        if field.endswith(suffix):
+            return unit
+    return None
+
+
+def row_fields(side: str | None, forced: list[str] | None, cell: str, mapping: JSONDict, day: dt.date,
+               where: str, field: str | None = None) -> tuple[dict[str, Decimal], int | None]:
+    """A row's prices as fields, and the threshold its prompt-length tiers state.
+
+    A row the mapping points at a side of a call (`side`) publishes under the field that
+    side and the kinds of token it names. A row it points at a field (`field`) publishes
+    there whatever shape the row has, and the unit the field's name states has to be the
+    unit the cell states: otherwise a per-minute row would be published as a token price.
+    """
     prefixes = cast("dict[str, str | None]", mapping["kind_prefixes"])
     fields: dict[str, Decimal] = {}
     sizes: set[int] = set()
@@ -382,9 +436,22 @@ def row_fields(side: str, forced: list[str] | None, cell: str, mapping: JSONDict
     if found and not valid:
         raise ScrapeError(f"{where}: no price in {cell!r} holds on {day}. Its dates leave a gap.")
     for clause in valid:
-        if clause.unit != "mtok":
+        if field is not None:
+            stated = field_unit(field)
+            if stated is None:
+                raise ScrapeError(f"{where}: the mapping writes this row into {field}, a name that states no unit.")
+            if stated != clause.unit:
+                raise ScrapeError(f"{where}: the row is priced per {clause.unit}, and the mapping writes it into "
+                                  f"{field}, which states the unit {stated}.")
+            names = [field]
+        elif clause.unit != "mtok":
+            if clause.unit not in UNIT_FIELDS:
+                raise ScrapeError(f"{where}: the row is priced per {clause.unit}, and the mapping names no unit "
+                                  f"field for it.")
             names = [UNIT_FIELDS[clause.unit]]
         else:
+            if side is None:
+                raise ScrapeError(f"{where}: the mapping names neither a side nor a field for this row.")
             kinds = forced if forced is not None else (clause.kinds or ["text"])
             names = []
             for kind in kinds:
@@ -418,6 +485,10 @@ def feature_spec(feature: str, mapping: JSONDict) -> JSONDict | None:
     Dropping the qualifier can only turn a row the mapping does not name into one it does.
     A row that is still unknown is reported by its caller, never guessed at, and two rows
     that fold onto one field with different figures fail the run.
+
+    The spec names either a `side` of a call, read with the kinds of token the cell states,
+    or a `field` to write the price into -- for a row whose price is not per token at all,
+    as the Live duplex session rate is per minute. The two are read by `row_fields`.
     """
     features = cast("dict[str, JSONDict]", mapping["features"])
     known = features.get(feature)
@@ -454,11 +525,15 @@ def tab_entry(section: Section, rows: list[list[str]], mapping: JSONDict, day: d
             notes.append(f"{where}: a row {feature!r} the mapping does not name; not read")
             continue
         if paid in ("Not available", "Not Supported", ""):
-            if spec["side"] == "in" and free == "Free of charge":
+            if spec.get("side") == "in" and free == "Free of charge":
                 free_inputs = True
             continue
         forced = cast("list[str] | None", spec.get("kinds"))
-        fields, size = row_fields(cast(str, spec["side"]), forced, paid, mapping, day, f"{where}, {feature}")
+        named = cast("str | None", spec.get("field"))
+        if named is None and spec.get("side") is None:
+            raise ScrapeError(f"{where}: the mapping names the row {feature!r} with no side and no field.")
+        fields, size = row_fields(cast("str | None", spec.get("side")), forced, paid, mapping, day,
+                                  f"{where}, {feature}", field=named)
         for name, value in fields.items():
             if name in entry and entry[name] != value:
                 raise ScrapeError(f"{where}: {name} is priced twice.")

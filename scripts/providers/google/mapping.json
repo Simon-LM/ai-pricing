@@ -14,7 +14,10 @@
     "'Input price (text, image, video)' and 'Input price (text, image, video, audio, PDF)',",
     "each of which is one price for every kind it names, so a modality Google adds to that",
     "parenthesis needs no entry here. `kinds` forces the kind of token for a row that names",
-    "it in its label ('Image input price'). `features_ignored` are rows known and not read:",
+    "it in its label ('Image input price'). A row priced otherwise than by the token -- the",
+    "Live duplex session, billed by the minute -- names the `field` to write it into",
+    "instead of a side, and the unit that field's name states is checked against the unit",
+    "the cell states. `features_ignored` are rows known and not read:",
     "grounding is read once, from the tools section; tuning is not offered. A row in neither",
     "list is reported.",
     "",
@@ -77,6 +80,24 @@
       "kinds": [
         "video"
       ]
+    },
+    "Session time: audio": {
+      "field": "per_conversation_minute"
+    },
+    "Session time: audio + video (1 FPS)": {
+      "field": "per_video_conversation_minute"
+    },
+    "Session time: standby": {
+      "field": "per_standby_conversation_minute"
+    },
+    "Thinking input": {
+      "side": "in"
+    },
+    "Thinking output": {
+      "side": "out"
+    },
+    "Context caching (thinking input)": {
+      "side": "cache"
     }
   },
   "features_ignored": [
@@ -94,11 +115,26 @@
     "within: the implicit caching note states the discount it gives, and that percentage",
     "is not a price -- 'Implicit caching only (95% discount; explicit caching is not",
     "supported).' on Gemini Live 1, 2026-12-17. The figure in front of the note is read",
-    "as the model's cache price, as it is with the note Google writes without one."
+    "as the model's cache price, as it is with the note Google writes without one.",
+    "The Live duplex writes the same statement its own way, '(implicit caching only, 95%",
+    "discount)', which is a second pattern rather than one loosened rule.",
+    "",
+    "A per-minute rate carries the granularity it is billed at ('$0.09 per minute, billed",
+    "per second'), and the Live duplex standby rate carries Google's own note that it is",
+    "'coming soon; see Standby billing' -- a figure the page states and has not yet",
+    "switched on. Both are words after a figure, so both are listed here, and both figures",
+    "are published: the page states them, and the README says the standby one is announced."
   ],
-  "prose_without_price": ["", ",", "Implicit caching only (explicit caching is not supported)."],
+  "prose_without_price": [
+    "",
+    ",",
+    ", billed per second",
+    "(coming soon; see Standby billing)",
+    "Implicit caching only (explicit caching is not supported)."
+  ],
   "prose_without_price_patterns": [
-    "Implicit caching only \\([0-9]+% discount; explicit caching is not supported\\)\\."
+    "Implicit caching only \\([0-9]+% discount; explicit caching is not supported\\)\\.",
+    "\\(implicit caching only, [0-9]+% discount\\)"
   ],
   "kinds": {
     "text": [
@@ -172,6 +208,7 @@
     "URL context",
     "Computer use",
     "File search",
+    "Tool retrieval",
     "Custom Tools endpoint (Gemini 3.1 Pro Preview)"
   ]
 }

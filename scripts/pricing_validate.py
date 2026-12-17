@@ -179,10 +179,15 @@ KNOWN_PRICE_FIELDS = (
     "per_video_second",
     "per_input_video_second",
     # A voice agent, billed for as long as the conversation lasts: Mistral's Voice
-    # Agents API and xAI's real-time voice models, both per minute. Not
-    # per_audio_minute, which is audio sent in to be transcribed: a minute of
-    # conversation covers listening, thinking and answering.
+    # Agents API, xAI's real-time voice models and Google's Gemini Live duplex, all
+    # per minute. Not per_audio_minute, which is audio sent in to be transcribed: a
+    # minute of conversation covers listening, thinking and answering. Google sells
+    # three states of that same minute apart -- audio alone, audio carrying video at
+    # 1 FPS, and a session standing by -- and the qualifier says which one a figure
+    # buys. All three end in the unit, `_minute`, as every key here does.
     "per_conversation_minute",
+    "per_video_conversation_minute",
+    "per_standby_conversation_minute",
     # xAI's real-time voice models also bill each text input sent into a conversation.
     "per_text_input",
     # Anthropic's code execution tool, billed for the time its container runs, and

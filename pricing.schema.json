@@ -576,6 +576,18 @@
           "maximum": 1000.0,
           "description": "Price in the block's currency, per the unit named by the key. A figure outside [0.001, 1000] normally means a page changed shape and the wrong number was read, not that the price moved."
         },
+        "per_video_conversation_minute": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000.0,
+          "description": "Price in the block's currency, per the unit named by the key. A figure outside [0.001, 1000] normally means a page changed shape and the wrong number was read, not that the price moved."
+        },
+        "per_standby_conversation_minute": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000.0,
+          "description": "Price in the block's currency, per the unit named by the key. A figure outside [0.001, 1000] normally means a page changed shape and the wrong number was read, not that the price moved."
+        },
         "per_text_input": {
           "type": "number",
           "minimum": 0.0001,
@@ -1012,6 +1024,16 @@
                 },
                 {
                   "required": [
+                    "per_video_conversation_minute"
+                  ]
+                },
+                {
+                  "required": [
+                    "per_standby_conversation_minute"
+                  ]
+                },
+                {
+                  "required": [
                     "per_text_input"
                   ]
                 },
@@ -1399,6 +1421,16 @@
               {
                 "required": [
                   "per_conversation_minute"
+                ]
+              },
+              {
+                "required": [
+                  "per_video_conversation_minute"
+                ]
+              },
+              {
+                "required": [
+                  "per_standby_conversation_minute"
                 ]
               },
               {

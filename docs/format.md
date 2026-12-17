@@ -145,6 +145,8 @@ model by mistake. There is no generic `price` field.
 | `per_mchars` | per million characters |
 | `per_audio_minute`, `per_audio_second` | per minute or second of audio sent |
 | `per_conversation_minute` | per minute of conversation with a voice agent |
+| `per_video_conversation_minute` | that same minute with video in it (Google's Live duplex, 1 FPS) |
+| `per_standby_conversation_minute` | that same minute while a live session stands by, waiting (Google) |
 | `per_text_input` | per text input sent into a real-time voice conversation (xAI) |
 | `per_image` | per image |
 | `per_input_image` | per image sent in (xAI's image and video models) |
