@@ -659,6 +659,32 @@ class TestCorruptInputs(ScrapeTestCase):
 # ======================================================================================
 
 
+def priced_fields(entry: JSONDict) -> set[str] | None:
+    """The price fields an entry carries, or None where it states no price at all.
+
+    An entry that is free carries `"free": true` and no price field, which is not the
+    same claim as a price field of zero -- and this repository publishes no price of
+    zero, precisely because that is what a broken parser reads.
+    """
+    if entry.get("free"):
+        return None
+    return {key for key in entry if key in validate.KNOWN_PRICE_FIELDS}
+
+
+def units_changed(published: JSONDict, baseline: JSONDict) -> bool:
+    """Whether two captures of one model bill it in different units.
+
+    A model priced on one side only -- free in one capture, sold in the other -- has not
+    changed the units it is billed in, and neither has one whose figures moved. What is
+    left is the regression worth catching: a parser that starts reading a per-token
+    figure into a per-second or per-image field publishes something plausible and wrong.
+    """
+    before, after = priced_fields(baseline), priced_fields(published)
+    if before is None or after is None:
+        return False
+    return before != after
+
+
 class TestPublishedFileMatchesOVH(unittest.TestCase):
     def base(self) -> JSONDict:
         return json.loads(PRICING_JSON.read_text(encoding="utf-8"))
@@ -692,6 +718,13 @@ class TestPublishedFileMatchesOVH(unittest.TestCase):
         Fixtures going stale is a real worry and this was never the thing that caught
         it. The weekly run reads the live API: if OVH restructures it, the scraper
         raises and opens an issue within seven days.
+
+        What it does not check is a model that is free in one file and priced in the
+        other, because that is a catalogue change and not a unit change -- the mapping
+        says so in as many words, "a model that stops being free simply starts showing a
+        price". On 2026-12-17 the two Qwen3Guard-Gen models went from free to 0.01 and
+        0.10 EUR per million input tokens, and this check, unable to tell that from a
+        parser reading the wrong unit, blocked the run (#168, run 49980701402).
         """
         published = self.ovh_block()["models"]
         baseline = json.loads(BASELINE_JSON.read_text(encoding="utf-8"))["providers"]["ovh"]["models"]
@@ -704,11 +737,7 @@ class TestPublishedFileMatchesOVH(unittest.TestCase):
             "Re-capture tests/fixtures/ovh/.",
         )
         for model_id in sorted(shared):
-            self.assertEqual(
-                {k for k in published[model_id] if k in validate.KNOWN_PRICE_FIELDS},
-                {k for k in baseline[model_id] if k in validate.KNOWN_PRICE_FIELDS},
-                model_id,
-            )
+            self.assertFalse(units_changed(published[model_id], baseline[model_id]), model_id)
 
     def test_the_committed_file_matches_the_mapping(self) -> None:
         """There is no model list to agree with any more, so what is checked is what the
@@ -750,6 +779,31 @@ class TestPublishedFileMatchesOVH(unittest.TestCase):
                     f"price cut would be refused as out of bounds. Lower the floor for "
                     f"this unit in pricing_validate.PRICE_BOUNDS.",
                 )
+
+
+class TestTheUnitsCheck(unittest.TestCase):
+    """`units_changed` on pairs written here.
+
+    The cross-file check above spends its life on two files that agree, so it can never
+    show the half that matters here: that relaxing it for a model OVH starts charging
+    for did not quietly disable it for a figure read into the wrong unit.
+    """
+
+    def test_a_model_that_starts_being_charged_has_not_changed_unit(self) -> None:
+        """The 2026-12-17 move: free in the pinned capture, 0.01 EUR per million input
+        tokens at the catalogue (#168)."""
+        self.assertFalse(units_changed({"in_per_mtok": 0.01, "display_name": "Qwen3Guard-Gen-0.6B"},
+                                       {"free": True, "display_name": "Qwen3Guard-Gen-0.6B"}))
+
+    def test_a_model_free_in_both_files_has_not_changed_unit(self) -> None:
+        self.assertFalse(units_changed({"free": True}, {"free": True}))
+
+    def test_figures_that_moved_have_not_changed_unit(self) -> None:
+        self.assertFalse(units_changed({"in_per_mtok": 0.6}, {"in_per_mtok": 0.5}))
+
+    def test_a_figure_read_into_another_unit_is_a_change(self) -> None:
+        self.assertTrue(units_changed({"in_per_mtok": 0.5}, {"per_audio_second": 0.0001}))
+        self.assertTrue(units_changed({"per_mchars": 0.5}, {"in_per_mtok": 0.5, "out_per_mtok": 0.6}))
 
 
 # ======================================================================================

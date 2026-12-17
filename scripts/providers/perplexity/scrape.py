@@ -234,13 +234,22 @@ def _rate(cell: str, where: str) -> Tiers:
 def model_entries(page: str) -> dict[str, JSONDict]:
     """The Agent API's models: dollars per million tokens, some in two tiers.
 
-    Keyed by the id a request names, `provider/model`, as Perplexity states it.
+    Keyed by the id a request names, `provider/model`, as Perplexity states it. A row
+    that names no maker is refused: it cannot be told from one of Perplexity's own
+    models, and those are not read from this page at all -- they come from the rate
+    card, under `embeddings` and `decisions`, keyed by whatever name the card gives them.
     """
     models: dict[str, JSONDict] = {}
     for row in model_rows(page):
         if len(row) < len(MODEL_TABLE_HEAD):
             raise ScrapeError(f"a row of the models page has {len(row)} cells: {row!r}.")
         model_id, cell_in, cell_out, cell_cache = row[:4]
+        if "/" not in model_id:
+            raise ScrapeError(
+                f"the models page lists {model_id!r}, which names no maker: every row of that "
+                f"table is one model keyed `maker/model`. Perplexity's own models come from its "
+                f"rate card, where `embeddings` and `decisions` name them."
+            )
         if model_id in models:
             raise ScrapeError(f"{model_id} is listed twice on the models page.")
         rates_in = _rate(cell_in, f"{model_id} input")

@@ -47,17 +47,20 @@ The prices are written as sentences, and each dollar figure is read with what fo
 The kind of token sets the field's prefix: none for text, `image_`, `audio_`, `video_`.
 A price with no kind stated is the text price.
 
-**Estimates are never published.** Google gives some prices "or $0.005/min", in a
-parenthesis "($0.00012 per image)", or "Equivalent to $0.0336 per 1K image": the page's
-own footnotes say these are worked out from the token prices (for Transcribe, from 25
-audio tokens a second). They are taken out before reading; the token prices are what is
-billed and what is published.
+**Estimates are never published.** Google gives some prices "or $0.005/min", or
+"or ~$0.015/min" where it rounds the figure it worked out, in a parenthesis "($0.00012
+per image)", or "Equivalent to $0.0336 per 1K image": the page's own footnotes say these
+are worked out from the token prices (for Transcribe, from 25 audio tokens a second).
+They are taken out before reading; the token prices are what is billed and what is
+published.
 
 **A figure this cannot place fails the run.** After a price, only its kinds of token,
 its prompt length, its dates and the words `mapping.json` lists in
 `prose_without_price` may follow ("Implicit caching only (explicit caching is not
-supported)."). A kind of token, a row label or a tab the mapping does not know is
-reported or fails, never guessed at.
+supported)."). A sentence Google varies within is named in `prose_without_price_patterns`
+instead: the implicit caching note states the discount it gives, and the figure in front
+of it is still read as the cache price. A kind of token, a row label or a tab the mapping
+does not know is reported or fails, never guessed at.
 
 ## Dated prices
 

@@ -88,9 +88,18 @@
   ],
   "_comment_prose": [
     "The only words a price may be followed by, once its kinds of token, its prompt",
-    "length and its dates are read: anything else after a dollar figure fails the run."
+    "length and its dates are read: anything else after a dollar figure fails the run.",
+    "",
+    "`prose_without_price_patterns` is the same statement for a sentence Google varies",
+    "within: the implicit caching note states the discount it gives, and that percentage",
+    "is not a price -- 'Implicit caching only (95% discount; explicit caching is not",
+    "supported).' on Gemini Live 1, 2026-12-17. The figure in front of the note is read",
+    "as the model's cache price, as it is with the note Google writes without one."
   ],
   "prose_without_price": ["", ",", "Implicit caching only (explicit caching is not supported)."],
+  "prose_without_price_patterns": [
+    "Implicit caching only \\([0-9]+% discount; explicit caching is not supported\\)\\."
+  ],
   "kinds": {
     "text": [
       "text"
@@ -111,6 +120,9 @@
       "video"
     ],
     "video, audio included": [
+      "video"
+    ],
+    "video at 1 FPS": [
       "video"
     ],
     "audio": [

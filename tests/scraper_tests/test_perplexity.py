@@ -415,6 +415,18 @@ class TestAgainstThePricingTables(ScrapeTestCase):
                 self.assertEqual(dollars(price), self.models[model_id]["in_per_mtok"])
                 self.assertEqual((output, fee), ("Free", "None"))
 
+    def test_a_model_perplexity_names_itself_publishes_under_that_name(self) -> None:
+        """The rate card's `embeddings` and `decisions` lists are where Perplexity's own
+        models come from, under whatever name the card gives them: renamed here to
+        `guardian-1-decider`, the name it published on 2026-12-17, the entry is read and
+        published with nothing to update and no list of names to keep (#170)."""
+        old = f"{{{Q}id{Q}:`pplx-decider-v1.2`,{Q}rate{Q}:.02}}"
+        new = f"{{{Q}id{Q}:`guardian-1-decider`,{Q}rate{Q}:.02}}"
+        code, _, stderr = self.run_scrape(pricing=self.pricing_with(old, new))
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.published()["guardian-1-decider"],
+                         {"in_per_mtok": 0.02, "display_name": "guardian-1-decider"})
+
 
 class TestFailures(ScrapeTestCase):
     def test_a_pricing_page_without_the_rates(self) -> None:
@@ -455,6 +467,17 @@ class TestFailures(ScrapeTestCase):
         code, _, stderr = self.run_scrape(models=self.models_page.replace(row, row + row))
         self.assert_failed(code, stderr, "listed twice")
 
+    def test_a_models_page_row_that_names_no_maker(self) -> None:
+        """Every row of that table is one model, keyed `maker/model`, and that key is the
+        whole of what tells a third-party model from one of Perplexity's own. Its own are
+        read from the rate card, under the names it gives them there, which is why nothing
+        here holds a list of those names (#170)."""
+        row = self.model_row("perplexity/sonar")
+        renamed = row.replace(">perplexity/sonar<", ">sonar<")
+        self.assertNotEqual(renamed, row, "fixture drift: the row's id cell is written another way")
+        code, _, stderr = self.run_scrape(models=self.models_page.replace(row, renamed))
+        self.assert_failed(code, stderr, "names no maker")
+
 
 class TestNotes(ScrapeTestCase):
     def test_a_section_nothing_here_reads_is_noted_and_everything_else_publishes(self) -> None:
@@ -472,7 +495,17 @@ class TestNotes(ScrapeTestCase):
 
 
 class TestPublishedFile(unittest.TestCase):
-    """Run against the file about to be published, as every refresh does."""
+    """Run against the file about to be published, as every refresh does.
+
+    A rule about how entries are keyed used to live here, tolerating a bare id only under
+    `pplx-`: Perplexity's own models are named by its rate card, and every name it used
+    carried that prefix. It stopped being true on 2026-12-17, when the card named a new
+    Decisions model `guardian-1-decider` and this class refused the whole file over it
+    (#170, run 49993454034). A prefix list is one more thing to keep current, and a
+    pinned fixture cannot know the next name, so the rule moved to where the provenance
+    is known: `model_entries` refuses a models-page row that names no maker, and nothing
+    has to be told in advance what Perplexity will call its own next model.
+    """
 
     def setUp(self) -> None:
         self.models = json.loads(PRICING_JSON.read_text(encoding="utf-8"))["providers"]["perplexity"]["models"]
@@ -482,11 +515,6 @@ class TestPublishedFile(unittest.TestCase):
             if any(k.endswith("_long_context") for k in entry):
                 with self.subTest(model=model_id):
                     self.assertGreater(entry["long_context_threshold"], 0)
-
-    def test_every_entry_is_a_model_keyed_provider_slash_model_or_says_what_it_is(self) -> None:
-        for model_id, entry in self.models.items():
-            with self.subTest(entry=model_id):
-                self.assertTrue("/" in model_id or entry.get("kind") == "product" or model_id.startswith("pplx-"))
 
 
 if __name__ == "__main__":

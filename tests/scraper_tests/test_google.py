@@ -364,6 +364,68 @@ class TestTheHTMLForm(ScrapeTestCase):
         self.assertNotIn("with no price table", self.notes_text)
 
 
+class TestAnApproximateEquivalent(ScrapeTestCase):
+    """The row that stopped the run on 2026-12-17: the Live section's image/video rate,
+    which Google now writes "$1.00 or ~$0.015/min (image/video at 1 FPS)".
+
+    The tilde marks the equivalent as rounded, and the equivalent restates the rate beside
+    it -- there is no per-minute field here, so both forms are dropped and the rate and
+    the kinds the cell names are what publish. Read as it was, the row stopped the run:
+    "Gemini Live 1 / Standard, Input price: after $1.00, 'or ~' is not a clause this can
+    read." (#166, run 49968872769)
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        page = PRICING_HTML.read_text(encoding="utf-8")
+        self.assertEqual(page.count("$1.00 or $0.002/min (image/video)"), 1, "fixture drift")
+        page = page.replace("$1.00 or $0.002/min (image/video)",
+                            "$1.00 or ~$0.015/min (image/video at 1 FPS)")
+        # The slice is smaller than the whole page's entry floor, as in TestTheHTMLForm.
+        self.mapping = self.tmp / "mapping.json"
+        self.mapping.write_text(json.dumps({**MAPPING, "min_entries": 1}), encoding="utf-8")
+        code, _, stderr = self.run_scrape(page, now=SERVED_HTML, mapping=self.mapping)
+        self.assertEqual(code, 0, stderr)
+        self.models = self.published()
+
+    def test_the_tilde_and_the_sampling_rate_leave_the_rate_where_it_was(self) -> None:
+        self.assertEqual(self.models["gemini-4-live"],
+                         {"display_name": "gemini-4-live", "in_per_mtok": 0.75, "out_per_mtok": 4.5,
+                          "image_in_per_mtok": 1.0, "video_in_per_mtok": 1.0,
+                          "audio_in_per_mtok": 3.0, "audio_out_per_mtok": 12.0})
+
+
+class TestAnImplicitCachingNote(ScrapeTestCase):
+    """The note Google writes after an implicit caching figure, and the discount in it.
+
+    "$0.20 Implicit caching only (explicit caching is not supported)." was the only form
+    until 2026-12-17, when the Live section came back as "$0.05 Implicit caching only
+    (95% discount; explicit caching is not supported)." The figure is the model's cache
+    price either way -- the note explains where it comes from -- so the percentage is
+    declared as a pattern in the mapping and the cell reads as it always did. Left
+    unread it stopped the run: "Gemini Live 1 / Standard, Context caching price: after
+    $0.05, 'Implicit caching only (95% discount; explicit caching is not supported).' is
+    not a clause this can read." (#166, run 49968872769)
+    """
+
+    OLD = "Implicit caching only (explicit caching is not supported)."
+
+    def test_a_discount_in_the_note_does_not_stop_the_run(self) -> None:
+        page = self.edited(self.OLD, "Implicit caching only (95% discount; explicit caching is not supported).",
+                           count=self.page.count(self.OLD))
+        code, stdout, stderr = self.run_scrape(page)
+        self.assertEqual(code, 0, stderr)
+        self.assertIn("unchanged", stdout, "the note explains the figure; it does not move it")
+
+    def test_another_note_is_still_refused(self) -> None:
+        """The pattern names the sentence Google writes. It is not licence for a
+        parenthesis, or for words after a figure that carry a price of their own."""
+        page = self.edited(self.OLD, "Implicit caching only (95% off; explicit caching is not supported).",
+                           count=self.page.count(self.OLD))
+        code, _, stderr = self.run_scrape(page)
+        self.assert_failed(code, stderr, "is not a clause this can read")
+
+
 class TestTheHTMLFormsTables(unittest.TestCase):
     """The HTML form's tables as the reader hands them on: which section and tab each table
     belongs to, and the rows of strings the code below the reader is given."""

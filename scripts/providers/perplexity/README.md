@@ -79,10 +79,13 @@ the file prices. Its other 45 models repeat figures already published.
 ## The keys
 
 Agent API models are keyed by the id a request names, `provider/model` (`xai/grok-4.7`,
-`perplexity/sonar`). Tools are keyed by their `type`; a tool billed two ways takes a
+`perplexity/sonar`), and a row whose id names no maker fails the run: nothing else would
+tell it from one of Perplexity's own models, and those are not read from that page at
+all. Tools are keyed by their `type`; a tool billed two ways takes a
 suffix, `web_search (fast)`. The Search, Monitor and Context APIs are endpoints, not
 tools, and are keyed after themselves: `search_api`, `monitor_api`, `context_api`.
-Embeddings and Decisions API models are keyed by their model id.
+Embeddings and Decisions API models are keyed by their model id, whatever name the rate
+card gives them: `pplx-decider-v1.3`, and `guardian-1-decider` from 2026-12-17.
 
 **A resold model is Perplexity's price, not its maker's.** The Agent API sells
 Anthropic, OpenAI, Google and xAI models beside Perplexity's own; `xai/grok-4.7` here

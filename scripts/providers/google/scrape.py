@@ -304,7 +304,13 @@ def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
     """Every price a paid tier cell states, estimates left out."""
     kinds_known = cast("dict[str, list[str]]", mapping["kinds"])
     prose = set(cast("list[str]", mapping["prose_without_price"]))
-    text = re.sub(r"\s+or\s+\$[0-9.]+\s*/\s*min", "", cell)
+    prose_patterns = [re.compile(pattern) for pattern in cast("list[str]", mapping["prose_without_price_patterns"])]
+    # Google states a per-minute equivalent beside some rates, and marks the ones it
+    # rounds with `~`: "$3.00 or $0.005/min (audio)", "$1.00 or ~$0.015/min (image/video
+    # at 1 FPS)" -- the tilde appeared on 2026-12-17 and stopped the run. None of it is
+    # read, there is no per-minute field, so both forms go, and the kinds the cell names
+    # are what the rate is published under.
+    text = re.sub(r"\s+or\s+~?\$[0-9.]+\s*/\s*min", "", cell)
     text = re.sub(r"\(\$[0-9.]+ per [a-z]+\)", "", text)
     text = re.split(r"(?i)equivalent to", text, maxsplit=1)[0]
     found: list[Clause] = []
@@ -339,7 +345,10 @@ def clauses(cell: str, mapping: JSONDict, where: str) -> list[Clause]:
                 leftover = leftover.replace(part.group(0), " ")
         # Whatever is left must be words the mapping knows to carry no price: a figure
         # followed by anything else ("per sticker", "per minute") is not placed by guess.
-        if re.sub(r"\s+", " ", leftover).strip() not in prose:
+        # A sentence Google varies within -- the discount an implicit caching note states
+        # -- is named as a pattern instead, so the note is read whatever it says there.
+        words = re.sub(r"\s+", " ", leftover).strip()
+        if words not in prose and not any(pattern.fullmatch(words) for pattern in prose_patterns):
             raise ScrapeError(f"{where}: after ${match['amount']}, {rest.strip()!r} is not a clause this can read.")
         found.append(Clause(Decimal(match["amount"]), unit, sorted(set(kinds)), tier, size,
                             _date(through.group(1)) if through else None,
