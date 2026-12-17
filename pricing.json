@@ -2477,8 +2477,8 @@
       }
     },
     "perplexity": {
-      "checked_utc": "2026-12-14T06:58:38Z",
-      "updated": "2026-12-12",
+      "checked_utc": "2026-12-17T08:50:46Z",
+      "updated": "2026-12-17",
       "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
       "sources": [
         "https://docs.perplexity.ai/docs/getting-started/pricing",
@@ -2604,6 +2604,10 @@
           "out_per_mtok": 15.0,
           "cache_read_per_mtok": 0.15,
           "display_name": "google/gemini-4-neon"
+        },
+        "guardian-1-decider": {
+          "in_per_mtok": 0.02,
+          "display_name": "guardian-1-decider"
         },
         "image_search": {
           "per_1k_calls": 2.5,
@@ -2754,6 +2758,12 @@
           "out_per_mtok": 0.5,
           "cache_read_per_mtok": 0.03,
           "display_name": "perplexity/glm-5.3-flash"
+        },
+        "perplexity/hydra-1-flash": {
+          "in_per_mtok": 0.15,
+          "out_per_mtok": 0.5,
+          "cache_read_per_mtok": 0.03,
+          "display_name": "perplexity/hydra-1-flash"
         },
         "perplexity/kimi-k3": {
           "in_per_mtok": 3.0,
