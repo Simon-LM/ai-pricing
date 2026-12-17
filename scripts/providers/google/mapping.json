@@ -17,7 +17,10 @@
     "it in its label ('Image input price'). A row priced otherwise than by the token -- the",
     "Live duplex session, billed by the minute -- names the `field` to write it into",
     "instead of a side, and the unit that field's name states is checked against the unit",
-    "the cell states. `features_ignored` are rows known and not read:",
+    "the cell states. A row the page announces without charging it yet -- the duplex",
+    "standby rate, stated beside 'coming soon' -- adds `coming_soon`: the figure is",
+    "published because the page states it, and named as not yet in service. `features_ignored`",
+    "are rows known and not read:",
     "grounding is read once, from the tools section; tuning is not offered. A row in neither",
     "list is reported.",
     "",
@@ -88,7 +91,8 @@
       "field": "per_video_conversation_minute"
     },
     "Session time: standby": {
-      "field": "per_standby_conversation_minute"
+      "field": "per_standby_conversation_minute",
+      "coming_soon": true
     },
     "Thinking input": {
       "side": "in"

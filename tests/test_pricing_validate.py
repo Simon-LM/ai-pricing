@@ -318,6 +318,82 @@ class TestBatchDerived(unittest.TestCase):
         )
 
 
+class TestComingSoon(unittest.TestCase):
+    """The marker that says a source has stated a price it does not charge yet.
+
+    Google writes the Live duplex "standby" rate beside "coming soon": the figure is
+    published because the source states it, and the marker is what stops a consumer
+    billing a meter the provider has not opened. The contract is checked here, and not
+    only in the provider that currently writes it.
+    """
+
+    def document(self, entry: JSONDict) -> JSONDict:
+        return minimal_document(acme=minimal_provider_block(models={"m": entry}))
+
+    def test_a_marker_beside_the_price_it_names_is_accepted(self) -> None:
+        validate.validate_document(
+            self.document(
+                {
+                    "in_per_mtok": 1.5,
+                    "per_standby_conversation_minute": 0.02,
+                    "coming_soon": ["per_standby_conversation_minute"],
+                    "display_name": "M",
+                }
+            )
+        )
+
+    def test_a_name_the_entry_carries_no_price_for_is_refused(self) -> None:
+        """It explains a price beside it. Naming one the entry does not state would
+        leave a consumer looking for the announcement it points at."""
+        with self.assertRaises(validate.ValidationError) as ctx:
+            validate.validate_document(
+                self.document(
+                    {
+                        "in_per_mtok": 1.5,
+                        "coming_soon": ["per_standby_conversation_minute"],
+                        "display_name": "M",
+                    }
+                )
+            )
+        self.assertIn("coming_soon", str(ctx.exception))
+
+    def test_a_name_that_is_not_a_price_field_is_refused(self) -> None:
+        with self.assertRaises(validate.ValidationError) as ctx:
+            validate.validate_document(
+                self.document({"in_per_mtok": 1.5, "coming_soon": ["display_name"], "display_name": "M"})
+            )
+        self.assertIn("not a price field", str(ctx.exception))
+
+    def test_an_empty_marker_is_refused(self) -> None:
+        with self.assertRaises(validate.ValidationError) as ctx:
+            validate.validate_document(
+                self.document({"in_per_mtok": 1.5, "coming_soon": [], "display_name": "M"})
+            )
+        self.assertIn("non-empty", str(ctx.exception))
+
+    def test_a_marker_written_as_a_bare_true_is_refused(self) -> None:
+        """The field names what is not in service. A boolean would leave the consumer
+        guessing which of the prices beside it that is."""
+        with self.assertRaises(validate.ValidationError) as ctx:
+            validate.validate_document(
+                self.document({"in_per_mtok": 1.5, "coming_soon": True, "display_name": "M"})
+            )
+        self.assertIn("non-empty list", str(ctx.exception))
+
+    def test_a_name_repeated_is_refused(self) -> None:
+        with self.assertRaises(validate.ValidationError) as ctx:
+            validate.validate_document(
+                self.document(
+                    {
+                        "per_conversation_minute": 0.09,
+                        "coming_soon": ["per_conversation_minute", "per_conversation_minute"],
+                        "display_name": "M",
+                    }
+                )
+            )
+        self.assertIn("twice", str(ctx.exception))
+
+
 class TestApiIds(unittest.TestCase):
     """The strings a caller passes as the model, where the source states them."""
 

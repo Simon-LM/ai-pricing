@@ -196,6 +196,13 @@ class TestTheSchemaRefusesWhatTheValidatorRefuses(unittest.TestCase):
     def test_a_repeated_api_id(self) -> None:
         self.both_refuse(lambda d: self.first(d).update(api_ids=["a", "a"]))
 
+    def test_a_coming_soon_marker_written_as_a_bare_true(self) -> None:
+        """The field names the prices that are not in service; a boolean names none."""
+        self.both_refuse(lambda d: self.first(d).update(coming_soon=True))
+
+    def test_a_coming_soon_name_that_is_not_a_price_field(self) -> None:
+        self.both_refuse(lambda d: self.first(d).update(coming_soon=["display_name"]))
+
     def test_a_generic_price_field(self) -> None:
         self.both_refuse(lambda d: self.first(d).update(price=1.0))
 

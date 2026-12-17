@@ -488,7 +488,9 @@ def feature_spec(feature: str, mapping: JSONDict) -> JSONDict | None:
 
     The spec names either a `side` of a call, read with the kinds of token the cell states,
     or a `field` to write the price into -- for a row whose price is not per token at all,
-    as the Live duplex session rate is per minute. The two are read by `row_fields`.
+    as the Live duplex session rate is per minute. The two are read by `row_fields`. A row
+    the page announces without charging it yet also carries `coming_soon`, and the field it
+    produces is named on the entry as one not yet in service.
     """
     features = cast("dict[str, JSONDict]", mapping["features"])
     known = features.get(feature)
@@ -509,6 +511,7 @@ def tab_entry(section: Section, rows: list[list[str]], mapping: JSONDict, day: d
     per_row: list[JSONDict] = []
     notes: list[str] = []
     threshold: int | None = None
+    coming_soon: list[str] = []
     free_inputs = False
     for cells in rows[1:]:
         if len(cells) != 3:
@@ -534,6 +537,11 @@ def tab_entry(section: Section, rows: list[list[str]], mapping: JSONDict, day: d
             raise ScrapeError(f"{where}: the mapping names the row {feature!r} with no side and no field.")
         fields, size = row_fields(cast("str | None", spec.get("side")), forced, paid, mapping, day,
                                   f"{where}, {feature}", field=named)
+        # The page can state a rate it does not charge yet -- the duplex standby rate is
+        # written beside "coming soon". The mapping says so on the row, and the fields it
+        # produced are named on the entry so a consumer does not bill them yet.
+        if spec.get("coming_soon") is True:
+            coming_soon.extend(fields)
         for name, value in fields.items():
             if name in entry and entry[name] != value:
                 raise ScrapeError(f"{where}: {name} is priced twice.")
@@ -544,6 +552,8 @@ def tab_entry(section: Section, rows: list[list[str]], mapping: JSONDict, day: d
             threshold = size
     if threshold is not None:
         entry["long_context_threshold"] = threshold
+    if coming_soon:
+        entry["coming_soon"] = sorted(set(coming_soon))
     if not entry and not per_row and free_inputs:
         entry = {"free": True}
     if per_row:

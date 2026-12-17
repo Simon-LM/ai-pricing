@@ -394,13 +394,16 @@ class TestTheLiveDuplex(ScrapeTestCase):
 
     def test_the_duplex_entry_holds_its_meters_and_its_thinking_rates(self) -> None:
         """The three session rows publish on the field their unit names, and the thinking
-        rows on the input, output and cache fields the page's own note points them at."""
+        rows on the input, output and cache fields the page's own note points them at. The
+        standby rate, which the page marks "coming soon", is named under `coming_soon`:
+        published, and marked as a meter Google has not opened."""
         self.assertEqual(self.models["gemini-live-duplex-1"],
                          {"display_name": "gemini-live-duplex-1", "in_per_mtok": 1.5,
                           "out_per_mtok": 7.5, "cache_read_per_mtok": 0.075,
                           "per_conversation_minute": 0.09,
                           "per_video_conversation_minute": 0.105,
-                          "per_standby_conversation_minute": 0.02})
+                          "per_standby_conversation_minute": 0.02,
+                          "coming_soon": ["per_standby_conversation_minute"]})
 
     def test_no_row_of_the_section_goes_unread(self) -> None:
         """`Tool retrieval`, which states "No separate charge", is listed under

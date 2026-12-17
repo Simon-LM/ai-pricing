@@ -63,6 +63,7 @@ https://raw.githubusercontent.com/Simon-LM/ai-pricing/main/pricing.schema.json
 | `deprecated_since` | The day the provider marked this entry deprecated. Optional: written only where the source states the date. |
 | `retires_on` | The day the provider states this entry will be withdrawn. Optional: written only where the source states the date, and acted on: see below. |
 | `batch_derived` | Present when a `_batch` figure was **worked out** from a rule the source states in words, rather than read. Its text says the rule. |
+| `coming_soon` | The price fields beside it that the provider has **announced** but does not charge yet, named by field. The figure is published because the source states it; do not bill it yet. |
 | `long_context_threshold` | Present exactly when the entry carries a `_long_context` price: the prompt size, in tokens, from which a whole request is billed at those prices. |
 | `long_context_entire_request` | Present, and always `true`, where the source **states** that its long rates apply to the entire request once it passes `long_context_threshold`, rather than only to the part of it past it. Absent means the source says nothing, not that it says the opposite. |
 
@@ -194,6 +195,15 @@ rates and they are read as stated. Mistral states one sentence, "We offer a 50% 
 on batch API", and xAI one discount per model in a table; their `_batch` figures are this
 repository's arithmetic on that rule, and every entry carrying one says so in
 `batch_derived`. The rule is read on every run, so the figures follow it if it changes.
+
+**`coming_soon` names a price the source states but does not charge yet.** Google writes
+the Live duplex "standby" rate on its pricing page, $0.02 a minute, with "coming soon"
+beside it: the rate is not in service, and until it is, an open session bills at the full
+rate. The figure is published because the source states it -- a consumer must be able to
+see what a session will cost when the option arrives -- and `coming_soon` names it, by
+price field, so that nobody bills it in the meantime. It is written only on a price the
+entry carries, and only where the source says the rate is not yet in service; an entry
+whose prices are all live omits the field.
 
 **A free model is `"free": true`, never a price of 0.** Zero is also what a broken parser
 reads off a page whose layout moved, and this repository refuses a figure of 0 for that

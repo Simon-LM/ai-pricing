@@ -108,9 +108,11 @@ reading this entry bills the minutes and the thinking tokens -- not both meters 
 same second.
 
 **The standby rate is the one figure here Google states and has not switched on.** The
-page marks it "coming soon", and it is published because the page states it, with the
-provider's `updated` day as its only date: a consumer that bills it today bills a meter
-Google has not opened, and until it opens an idle session bills at the session rate.
+page marks it "coming soon", and it is published because the page states it -- the mapping
+marks that row `coming_soon`, and the entry names the field it produced, so a consumer that
+reads the marker bills the minutes it is actually charged for rather than a meter Google
+has not opened. Until it opens, an idle session bills at the session rate, as the page
+says in its own "Standby billing (coming soon)" note.
 
 ## The tools
 

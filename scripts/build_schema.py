@@ -184,6 +184,19 @@ def build() -> dict[str, Any]:
                     "consumer can tell the two kinds of claim apart."
                 ),
             },
+            "coming_soon": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": True,
+                "items": {"type": "string", "enum": list(validate.KNOWN_PRICE_FIELDS)},
+                "description": (
+                    "The price fields beside it that the source has ANNOUNCED and does not "
+                    "charge yet -- Google writes \"coming soon\" next to such a rate. The "
+                    "figure is published because the source states it; a consumer must not "
+                    "bill it until it is in service. The validator additionally refuses a "
+                    "name the entry carries no price for."
+                ),
+            },
             "long_context_threshold": {
                 "type": "integer",
                 "minimum": 1,

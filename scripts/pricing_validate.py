@@ -248,6 +248,7 @@ NON_PRICE_ENTRY_FIELDS = (
     "retires_on",
     "api_ids",
     "batch_derived",
+    "coming_soon",
     "long_context_threshold",
     "long_context_entire_request",
 )
@@ -554,6 +555,43 @@ def _validate_provider_block(provider_id: str, block: JSONDict) -> None:
                     f"{full_id}: batch_derived is set but no '_batch' price field is. The "
                     f"marker explains a derived figure, and there is none here to explain."
                 )
+
+        # A provider can state a price before it charges it: Google writes the Live
+        # duplex "standby" rate at $0.02 a minute and says "coming soon" beside it,
+        # while an open session still bills at the full rate. The figure is published
+        # because the source states it -- dropping it would leave a hole a consumer
+        # cannot see -- and `coming_soon` names it so that nobody bills it yet. Named
+        # by field rather than flagged with a bare true: an entry holds several prices
+        # and a boolean would leave the consumer guessing which one is not in service,
+        # and a marker with no price beside it would explain nothing.
+        if "coming_soon" in entry:
+            announced = entry["coming_soon"]
+            if (
+                not isinstance(announced, list)
+                or not announced
+                or not all(isinstance(f, str) and f for f in announced)
+            ):
+                raise ValidationError(
+                    f"{full_id}: coming_soon must be a non-empty list of price field "
+                    f"names, got {announced!r}. An entry whose prices are all in service "
+                    f"omits the field."
+                )
+            if len(set(announced)) != len(announced):
+                raise ValidationError(
+                    f"{full_id}: coming_soon names a field twice: {announced!r}"
+                )
+            for field in announced:
+                if field not in KNOWN_PRICE_FIELDS:
+                    raise ValidationError(
+                        f"{full_id}: coming_soon names {field!r}, which is not a price "
+                        f"field of this format."
+                    )
+                if field not in prices:
+                    raise ValidationError(
+                        f"{full_id}: coming_soon names {field!r}, but the entry carries no "
+                        f"such price. The marker explains a price beside it, and there is "
+                        f"none here to explain."
+                    )
 
         long_prices = [k for k in prices if k in LONG_CONTEXT_FIELDS]
         if "long_context_threshold" in entry:
