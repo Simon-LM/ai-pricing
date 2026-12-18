@@ -221,6 +221,27 @@
       }
     },
     {
+      "name": "gpt-live-active-audio",
+      "kind": "per_minute",
+      "sections": [
+        "GPT-Live"
+      ],
+      "speeds": [
+        "Standard"
+      ],
+      "header": [
+        "Model",
+        "Active audio",
+        "Active audio and video",
+        "Standby"
+      ],
+      "fields": [
+        "per_conversation_minute",
+        "per_video_conversation_minute",
+        "per_standby_conversation_minute"
+      ]
+    },
+    {
       "name": "gpt-live",
       "kind": "per_minute",
       "sections": [
