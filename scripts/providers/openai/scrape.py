@@ -247,19 +247,31 @@ def read_flat(table: Table, spec: JSONDict) -> Rows:
 
 
 def read_modality(table: Table, spec: JSONDict) -> Rows:
-    """Model | Modality | Input | Output | Cached input: one row per kind of token."""
+    """Model | Modality | price columns: one row per kind of token.
+
+    `fields` names the price columns after Modality. When `estimated_cost` is set,
+    the last column is a dash or an estimate per minute: its shape is checked, but
+    the estimate is never published.
+    """
     where = f"{table.section} / {table.speed}"
     prefixes = cast("dict[str, str]", spec["modalities"])
     fields = cast("list[str]", spec["fields"])
+    estimated_cost = bool(spec.get("estimated_cost"))
+    expected_columns = len(fields) + 2 + int(estimated_cost)
     per_chars = re.compile(r"\$(?P<amount>[0-9]+(?:\.[0-9]+)?) / 1M characters")
+    per_minute = re.compile(r"\$[0-9]+(?:\.[0-9]+)? / minute")
     rows: Rows = {}
     for cells in table.rows:
         key = model_id(cells[0], where)
+        if len(cells) != expected_columns:
+            raise ScrapeError(f"{where}, {key}: {len(cells)} columns, expected {expected_columns}.")
         modality = cells[1]
         if modality not in prefixes:
             raise ScrapeError(f"{where}, {key}: a modality {modality!r} the mapping does not name.")
+        if estimated_cost and cells[-1] not in ("-", "—", "") and per_minute.fullmatch(cells[-1]) is None:
+            raise ScrapeError(f"{where}, {key}: {cells[-1]!r} is not a dash or a price per minute in Estimated cost.")
         rows.setdefault(key, {})
-        for field_name, cell in zip(fields, cells[2:]):
+        for field_name, cell in zip(fields, cells[2:2 + len(fields)]):
             chars = per_chars.fullmatch(cell)
             if chars:
                 if field_name != "in_per_mtok" or modality != "Text":
@@ -360,7 +372,7 @@ def read_specialized(table: Table, spec: JSONDict, mapping: JSONDict, threshold:
 
 
 def read_tools(table: Table, mapping: JSONDict) -> tuple[Rows, list[str]]:
-    """Tool | Details | Pricing: each row the mapping names, by its pattern."""
+    """Tool | Details | Pricing: read priced rows and validate declared rows."""
     where = f"{table.section} / {table.speed}"
     specs = cast("list[JSONDict]", mapping["tools"])
     rows: Rows = {}
@@ -372,6 +384,10 @@ def read_tools(table: Table, mapping: JSONDict) -> tuple[Rows, list[str]]:
         spec = next((s for s in specs if (s["tool"], s["details"]) == (tool, details)), None)
         if spec is None:
             notes.append(f"{where}: a tool row {tool!r} / {details!r} the mapping does not name; not published")
+            continue
+        if spec.get("declare"):
+            if re.fullmatch(cast(str, spec["pattern"]), pricing) is None:
+                raise ScrapeError(f"{where}: {tool} / {details} says {pricing!r}, not the declaration the mapping expects.")
             continue
         matches = list(re.finditer(cast(str, spec["pattern"]), pricing))
         if not matches or ("unit" in spec and cast(str, spec["unit"]) not in pricing):
@@ -388,6 +404,8 @@ def read_tools(table: Table, mapping: JSONDict) -> tuple[Rows, list[str]]:
             if "variant" in spec:
                 entry["display_name"] = f"{tool}: {details}, {match[cast(str, spec['variant'])]} GB"
     for spec in specs:
+        if spec.get("declare"):
+            continue
         if (spec["tool"], spec["details"]) not in seen:
             raise ScrapeError(f"{where}: no row {spec['tool']!r} / {spec['details']!r}. The tools table has changed.")
     return rows, notes

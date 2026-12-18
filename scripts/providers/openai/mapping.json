@@ -62,6 +62,7 @@
     "GPT-Realtime",
     "Transcription",
     "Speech and transcription",
+    "Audio understanding",
     "Specialized models",
     "Tools",
     "Cloud platforms",
@@ -307,6 +308,55 @@
       "field": "per_audio_minute"
     },
     {
+      "name": "speech-modality",
+      "kind": "modality",
+      "sections": [
+        "Speech and transcription"
+      ],
+      "speeds": [
+        "Standard"
+      ],
+      "header": [
+        "Model",
+        "Modality",
+        "Input",
+        "Output",
+        "Estimated cost"
+      ],
+      "fields": [
+        "in_per_mtok",
+        "out_per_mtok"
+      ],
+      "modalities": {
+        "Text": "",
+        "Audio": "audio_"
+      },
+      "estimated_cost": true
+    },
+    {
+      "name": "audio-understanding",
+      "kind": "modality",
+      "sections": [
+        "Audio understanding"
+      ],
+      "speeds": [
+        "Standard"
+      ],
+      "header": [
+        "Model",
+        "Modality",
+        "Input",
+        "Cached input"
+      ],
+      "fields": [
+        "in_per_mtok",
+        "cache_read_per_mtok"
+      ],
+      "modalities": {
+        "Audio": "audio_"
+      }
+    },
+    {
       "name": "specialized",
       "kind": "specialized",
       "sections": [
@@ -376,7 +426,9 @@
     "figure) and the field it becomes. A row not named here is reported and not read; a",
     "row named here that the table lacks, or prices another way, fails the run.",
     "Containers state one price per memory size, `variant`, each published as its own",
-    "entry, `containers (4 GB)`, priced per 20-minute session as the page states it."
+    "entry, `containers (4 GB)`, priced per 20-minute session as the page states it.",
+    "A row with `declare` validates its exact sentence when present and publishes no",
+    "entry: Video understanding bills model input rates, with no additional fee per call."
   ],
   "tools": [
     {
@@ -429,6 +481,12 @@
       "key": "chatkit (storage)",
       "pattern": "\\$(?P<amount>[0-9]+(?:\\.[0-9]+)?) / GB-day",
       "field": "per_gb_day"
+    },
+    {
+      "tool": "Video understanding",
+      "details": "Frames and audio",
+      "pattern": "Model input rates No additional fee per call",
+      "declare": true
     }
   ]
 }

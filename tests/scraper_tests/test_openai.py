@@ -27,6 +27,7 @@ import json
 import re
 import sys
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -477,6 +478,64 @@ class TestTheLongContextNote(ScrapeTestCase):
                          "the page states it for one model, and this one is not it")
 
 
+class TestRemainingAudioTables(unittest.TestCase):
+    def spec(self, name: str) -> JSONDict:
+        return next(table for table in MAPPING["tables"] if table["name"] == name)
+
+    def test_speech_modality_prices_and_estimated_cost(self) -> None:
+        spec = self.spec("speech-modality")
+        table = scrape.Table(
+            section="Speech and transcription", speed="Standard", header=spec["header"],
+            rows=[
+                ["gpt-audio", "Audio", "$32.00", "$64.00", "-"],
+                ["gpt-audio", "Text", "$2.50", "$10.00", "-"],
+                ["tts-1", "Text", "$15.00 / 1M characters", "-", "-"],
+                ["gpt-4o-mini-tts", "Audio", "-", "$12.00", "$0.001 / minute"],
+            ])
+        rows = scrape.read_modality(table, spec)
+        self.assertEqual(rows["gpt-audio"], {
+            "audio_in_per_mtok": Decimal("32.00"), "audio_out_per_mtok": Decimal("64.00"),
+            "in_per_mtok": Decimal("2.50"), "out_per_mtok": Decimal("10.00")})
+        self.assertEqual(rows["tts-1"], {"per_mchars": Decimal("15.00")})
+        self.assertEqual(rows["gpt-4o-mini-tts"], {"audio_out_per_mtok": Decimal("12.00")})
+        self.assertNotIn("per_audio_minute", rows["gpt-4o-mini-tts"])
+
+    def test_an_unreadable_estimated_cost_fails(self) -> None:
+        spec = self.spec("speech-modality")
+        table = scrape.Table(
+            section="Speech and transcription", speed="Standard", header=spec["header"],
+            rows=[["gpt-audio", "Audio", "$32.00", "$64.00", "$1.00 / call"]])
+        with self.assertRaises(scrape.ScrapeError):
+            scrape.read_modality(table, spec)
+
+    def test_audio_understanding_section_and_audio_cache_price(self) -> None:
+        spec = self.spec("audio-understanding")
+        page = """Audio understanding
+| Model | Modality | Input | Cached input |
+| --- | --- | --- | --- |
+| gpt-6.3-astra | Audio | $8.00 | $0.40 |
+"""
+        tables, _ = scrape.page_tables(page, MAPPING)
+        self.assertEqual(len(tables), 1)
+        self.assertEqual(tables[0].section, "Audio understanding")
+        rows = scrape.read_modality(tables[0], spec)
+        self.assertEqual(rows["gpt-6.3-astra"], {
+            "audio_in_per_mtok": Decimal("8.00"), "audio_cache_read_per_mtok": Decimal("0.40")})
+
+    def test_video_understanding_is_declared_without_a_price(self) -> None:
+        spec = next(tool for tool in MAPPING["tools"] if tool["tool"] == "Video understanding")
+        table = scrape.Table(
+            section="Tools", speed="Standard", header=["Tool", "Details", "Pricing"],
+            rows=[["Video understanding", "Frames and audio",
+                   "Model input rates No additional fee per call"]])
+        rows, notes = scrape.read_tools(table, {"tools": [spec]})
+        self.assertEqual(rows, {})
+        self.assertEqual(notes, [])
+        table.rows[0][2] = "No additional fee"
+        with self.assertRaises(scrape.ScrapeError):
+            scrape.read_tools(table, {"tools": [spec]})
+
+
 class TestMapping(unittest.TestCase):
     def test_there_is_no_model_list(self) -> None:
         self.assertNotIn("models", MAPPING)
@@ -494,6 +553,9 @@ class TestMapping(unittest.TestCase):
                 for prefix in prefixes:
                     self.assertIn(prefix + field, validate.KNOWN_PRICE_FIELDS, table["name"])
         for tool in MAPPING["tools"]:
+            if tool.get("declare"):
+                self.assertNotIn("field", tool)
+                continue
             self.assertIn(tool["field"], validate.KNOWN_PRICE_FIELDS)
 
 

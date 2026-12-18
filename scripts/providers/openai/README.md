@@ -30,6 +30,8 @@ header row, word for word, as `mapping.json`'s `tables` states them:
 | GPT-Live | Standard | Model, Price per minute | `per_conversation_minute` |
 | Transcription | Standard | Model, Use case, Input, Output, Estimated cost | see below |
 | Speech and transcription | Standard | Model, Use case, Audio input, Text input, Text output, Estimated cost | `audio_in_per_mtok`, `in_per_mtok`, `out_per_mtok`; see below |
+| Speech and transcription | Standard | Model, Modality, Input, Output, Estimated cost | text and `audio_*` token rates; the estimate is not published |
+| Audio understanding | Standard | Model, Modality, Input, Cached input | `audio_in_per_mtok`, `audio_cache_read_per_mtok` |
 | Specialized models | Standard, Fast | Category, Model, prices | the same fields as the flagship models |
 | Tools | — | Tool, Details, Pricing | per row, see below |
 
@@ -119,6 +121,11 @@ per minute (Whisper, `gpt-transcribe`, the live transcription and translation mo
 publishes that, in `per_audio_minute`. The page names Whisper "Whisper", not by an id: it
 is keyed `whisper`.
 
+The Speech and transcription Modality table publishes text and audio token rates in the
+same fields. Its Estimated cost column is validated as a dash or a per-minute estimate,
+and is never published. The Audio understanding table publishes Audio input and Cached
+input as `audio_in_per_mtok` and `audio_cache_read_per_mtok`.
+
 ## The tools
 
 | key | price on 2026-11-18 | field |
@@ -135,6 +142,11 @@ Each row is named in `mapping.json`'s `tools` with the pattern its price must ma
 row named there that the table lacks, or prices another way, fails the run; a row not
 named there is reported and not read. The search content tokens the web search tools add
 are billed at the model's rates (free with the preview tool on non-reasoning models).
+
+`Video understanding / Frames and audio` is a declaration, not a priced product entry.
+When present, the mapping validates the exact sentence `Model input rates No additional fee per call`.
+No price is added: the model input rates are already published, and the page states no
+additional fee per call.
 
 ## What is not published, and why
 
