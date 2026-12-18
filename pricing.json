@@ -3192,7 +3192,7 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-12-18T12:22:04Z",
+      "checked_utc": "2026-12-18T12:28:18Z",
       "updated": "2026-12-18",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
@@ -3533,6 +3533,7 @@
           "out_per_mtok_batch_long_context": 11.25,
           "cache_read_per_mtok_batch_long_context": 0.25,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.4"
         },
         "gpt-5.4 (fast)": {
@@ -3552,6 +3553,7 @@
           "out_per_mtok_long_context": 11.25,
           "cache_read_per_mtok_long_context": 0.25,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.4 (Flex)",
           "api_ids": [
             "gpt-5.4"
@@ -3612,6 +3614,7 @@
           "in_per_mtok_batch_long_context": 30.0,
           "out_per_mtok_batch_long_context": 135.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.4-pro"
         },
         "gpt-5.4-pro (flex)": {
@@ -3620,6 +3623,7 @@
           "in_per_mtok_long_context": 30.0,
           "out_per_mtok_long_context": 135.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.4-pro (Flex)",
           "api_ids": [
             "gpt-5.4-pro"
@@ -3639,6 +3643,7 @@
           "out_per_mtok_batch_long_context": 22.5,
           "cache_read_per_mtok_batch_long_context": 0.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.5"
         },
         "gpt-5.5 (fast)": {
@@ -3658,6 +3663,7 @@
           "out_per_mtok_long_context": 22.5,
           "cache_read_per_mtok_long_context": 0.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.5 (Flex)",
           "api_ids": [
             "gpt-5.5"
@@ -3671,6 +3677,7 @@
           "in_per_mtok_long_context": 60.0,
           "out_per_mtok_long_context": 270.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.5-pro"
         },
         "gpt-5.5-pro (flex)": {
@@ -3703,6 +3710,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 0.25,
           "cache_write_12h_per_mtok_batch_long_context": 0.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-luna"
         },
         "gpt-5.6-luna (fast)": {
@@ -3717,6 +3725,7 @@
           "cache_write_30m_per_mtok_long_context": 1.0,
           "cache_write_12h_per_mtok_long_context": 2.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-luna (Fast)",
           "api_ids": [
             "gpt-5.6-luna"
@@ -3734,6 +3743,7 @@
           "cache_write_30m_per_mtok_long_context": 0.25,
           "cache_write_12h_per_mtok_long_context": 0.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-luna (Flex)",
           "api_ids": [
             "gpt-5.6-luna"
@@ -3761,6 +3771,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 6.25,
           "cache_write_12h_per_mtok_batch_long_context": 12.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-sol"
         },
         "gpt-5.6-sol (fast)": {
@@ -3775,6 +3786,7 @@
           "cache_write_30m_per_mtok_long_context": 25.0,
           "cache_write_12h_per_mtok_long_context": 50.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-sol (Fast)",
           "api_ids": [
             "gpt-5.6-sol"
@@ -3792,6 +3804,7 @@
           "cache_write_30m_per_mtok_long_context": 6.25,
           "cache_write_12h_per_mtok_long_context": 12.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-sol (Flex)",
           "api_ids": [
             "gpt-5.6-sol"
@@ -3819,6 +3832,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 2.5,
           "cache_write_12h_per_mtok_batch_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-terra"
         },
         "gpt-5.6-terra (fast)": {
@@ -3833,6 +3847,7 @@
           "cache_write_30m_per_mtok_long_context": 10.0,
           "cache_write_12h_per_mtok_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-terra (Fast)",
           "api_ids": [
             "gpt-5.6-terra"
@@ -3850,6 +3865,7 @@
           "cache_write_30m_per_mtok_long_context": 2.5,
           "cache_write_12h_per_mtok_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-5.6-terra (Flex)",
           "api_ids": [
             "gpt-5.6-terra"
@@ -3877,6 +3893,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 12.5,
           "cache_write_12h_per_mtok_batch_long_context": 25.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra"
         },
         "gpt-6-astra (fast)": {
@@ -3891,6 +3908,7 @@
           "cache_write_30m_per_mtok_long_context": 50.0,
           "cache_write_12h_per_mtok_long_context": 100.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra (Fast)",
           "api_ids": [
             "gpt-6-astra"
@@ -3908,6 +3926,7 @@
           "cache_write_30m_per_mtok_long_context": 12.5,
           "cache_write_12h_per_mtok_long_context": 25.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra (Flex)",
           "api_ids": [
             "gpt-6-astra"
@@ -3925,6 +3944,7 @@
           "cache_write_30m_per_mtok_long_context": 150.0,
           "cache_write_12h_per_mtok_long_context": 300.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra (Ultrafast)",
           "api_ids": [
             "gpt-6-astra"
@@ -3938,6 +3958,7 @@
           "out_per_mtok_long_context": 75.0,
           "cache_read_per_mtok_long_context": 2.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra-healthcare"
         },
         "gpt-6-astra-healthcare (fast)": {
@@ -3948,6 +3969,7 @@
           "out_per_mtok_long_context": 150.0,
           "cache_read_per_mtok_long_context": 4.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra-healthcare (Fast)",
           "api_ids": [
             "gpt-6-astra-healthcare"
@@ -3961,6 +3983,7 @@
           "out_per_mtok_long_context": 75.0,
           "cache_read_per_mtok_long_context": 2.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-astra-law"
         },
         "gpt-6-luna": {
@@ -3985,6 +4008,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 0.125,
           "cache_write_12h_per_mtok_batch_long_context": 0.25,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-luna"
         },
         "gpt-6-luna (fast)": {
@@ -3999,6 +4023,7 @@
           "cache_write_30m_per_mtok_long_context": 0.5,
           "cache_write_12h_per_mtok_long_context": 1.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-luna (Fast)",
           "api_ids": [
             "gpt-6-luna"
@@ -4016,6 +4041,7 @@
           "cache_write_30m_per_mtok_long_context": 0.125,
           "cache_write_12h_per_mtok_long_context": 0.25,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-luna (Flex)",
           "api_ids": [
             "gpt-6-luna"
@@ -4033,6 +4059,7 @@
           "cache_write_30m_per_mtok_long_context": 0.25,
           "cache_write_12h_per_mtok_long_context": 0.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-luna-healthcare"
         },
         "gpt-6-luna-healthcare (fast)": {
@@ -4043,6 +4070,7 @@
           "out_per_mtok_long_context": 1.5,
           "cache_read_per_mtok_long_context": 0.04,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-luna-healthcare (Fast)",
           "api_ids": [
             "gpt-6-luna-healthcare"
@@ -4070,6 +4098,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 2.5,
           "cache_write_12h_per_mtok_batch_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-sol"
         },
         "gpt-6-sol (fast)": {
@@ -4084,6 +4113,7 @@
           "cache_write_30m_per_mtok_long_context": 10.0,
           "cache_write_12h_per_mtok_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-sol (Fast)",
           "api_ids": [
             "gpt-6-sol"
@@ -4101,6 +4131,7 @@
           "cache_write_30m_per_mtok_long_context": 2.5,
           "cache_write_12h_per_mtok_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6-sol (Flex)",
           "api_ids": [
             "gpt-6-sol"
@@ -4128,6 +4159,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 2.5,
           "cache_write_12h_per_mtok_batch_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol"
         },
         "gpt-6.1-sol (fast)": {
@@ -4142,6 +4174,7 @@
           "cache_write_30m_per_mtok_long_context": 10.0,
           "cache_write_12h_per_mtok_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol (Fast)",
           "api_ids": [
             "gpt-6.1-sol"
@@ -4159,6 +4192,7 @@
           "cache_write_30m_per_mtok_long_context": 2.5,
           "cache_write_12h_per_mtok_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol (Flex)",
           "api_ids": [
             "gpt-6.1-sol"
@@ -4176,6 +4210,7 @@
           "cache_write_30m_per_mtok_long_context": 30.0,
           "cache_write_12h_per_mtok_long_context": 60.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol (Ultrafast)",
           "api_ids": [
             "gpt-6.1-sol"
@@ -4189,6 +4224,7 @@
           "out_per_mtok_long_context": 15.0,
           "cache_read_per_mtok_long_context": 0.2,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol-healthcare"
         },
         "gpt-6.1-sol-healthcare (fast)": {
@@ -4199,6 +4235,7 @@
           "out_per_mtok_long_context": 30.0,
           "cache_read_per_mtok_long_context": 0.4,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-sol-healthcare (Fast)",
           "api_ids": [
             "gpt-6.1-sol-healthcare"
@@ -4226,6 +4263,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 1.25,
           "cache_write_12h_per_mtok_batch_long_context": 2.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-terra"
         },
         "gpt-6.1-terra (fast)": {
@@ -4240,6 +4278,7 @@
           "cache_write_30m_per_mtok_long_context": 5.0,
           "cache_write_12h_per_mtok_long_context": 10.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-terra (Fast)",
           "api_ids": [
             "gpt-6.1-terra"
@@ -4257,6 +4296,7 @@
           "cache_write_30m_per_mtok_long_context": 1.25,
           "cache_write_12h_per_mtok_long_context": 2.5,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-terra (Flex)",
           "api_ids": [
             "gpt-6.1-terra"
@@ -4274,6 +4314,7 @@
           "cache_write_30m_per_mtok_long_context": 2.5,
           "cache_write_12h_per_mtok_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-terra-healthcare"
         },
         "gpt-6.1-terra-healthcare (fast)": {
@@ -4284,6 +4325,7 @@
           "out_per_mtok_long_context": 15.0,
           "cache_read_per_mtok_long_context": 0.2,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.1-terra-healthcare (Fast)",
           "api_ids": [
             "gpt-6.1-terra-healthcare"
@@ -4311,6 +4353,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 10.0,
           "cache_write_12h_per_mtok_batch_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra"
         },
         "gpt-6.2-astra (fast)": {
@@ -4325,6 +4368,7 @@
           "cache_write_30m_per_mtok_long_context": 40.0,
           "cache_write_12h_per_mtok_long_context": 80.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra (Fast)",
           "api_ids": [
             "gpt-6.2-astra"
@@ -4342,6 +4386,7 @@
           "cache_write_30m_per_mtok_long_context": 60.0,
           "cache_write_12h_per_mtok_long_context": 120.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra (Ultrafast)",
           "api_ids": [
             "gpt-6.2-astra"
@@ -4359,6 +4404,7 @@
           "cache_write_30m_per_mtok_long_context": 20.0,
           "cache_write_12h_per_mtok_long_context": 40.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra-healthcare"
         },
         "gpt-6.2-astra-healthcare (fast)": {
@@ -4369,6 +4415,7 @@
           "out_per_mtok_long_context": 120.0,
           "cache_read_per_mtok_long_context": 1.6,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra-healthcare (Fast)",
           "api_ids": [
             "gpt-6.2-astra-healthcare"
@@ -4386,6 +4433,7 @@
           "cache_write_30m_per_mtok_long_context": 20.0,
           "cache_write_12h_per_mtok_long_context": 40.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-astra-law"
         },
         "gpt-6.2-sol": {
@@ -4410,6 +4458,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 2.5,
           "cache_write_12h_per_mtok_batch_long_context": 5.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-sol"
         },
         "gpt-6.2-sol (fast)": {
@@ -4424,6 +4473,7 @@
           "cache_write_30m_per_mtok_long_context": 10.0,
           "cache_write_12h_per_mtok_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-sol (Fast)",
           "api_ids": [
             "gpt-6.2-sol"
@@ -4441,6 +4491,7 @@
           "cache_write_30m_per_mtok_long_context": 15.0,
           "cache_write_12h_per_mtok_long_context": 30.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-sol (Ultrafast)",
           "api_ids": [
             "gpt-6.2-sol"
@@ -4458,6 +4509,7 @@
           "cache_write_30m_per_mtok_long_context": 5.0,
           "cache_write_12h_per_mtok_long_context": 10.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-sol-healthcare"
         },
         "gpt-6.2-sol-healthcare (fast)": {
@@ -4468,6 +4520,7 @@
           "out_per_mtok_long_context": 30.0,
           "cache_read_per_mtok_long_context": 0.4,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.2-sol-healthcare (Fast)",
           "api_ids": [
             "gpt-6.2-sol-healthcare"
@@ -4495,6 +4548,7 @@
           "cache_write_30m_per_mtok_batch_long_context": 10.0,
           "cache_write_12h_per_mtok_batch_long_context": 20.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.3-astra"
         },
         "gpt-6.3-astra (fast)": {
@@ -4509,6 +4563,7 @@
           "cache_write_30m_per_mtok_long_context": 40.0,
           "cache_write_12h_per_mtok_long_context": 80.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.3-astra (Fast)",
           "api_ids": [
             "gpt-6.3-astra"
@@ -4526,6 +4581,7 @@
           "cache_write_30m_per_mtok_long_context": 20.0,
           "cache_write_12h_per_mtok_long_context": 40.0,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.3-astra-healthcare"
         },
         "gpt-6.3-astra-healthcare (fast)": {
@@ -4536,6 +4592,7 @@
           "out_per_mtok_long_context": 120.0,
           "cache_read_per_mtok_long_context": 1.6,
           "long_context_threshold": 272001,
+          "long_context_entire_request": true,
           "display_name": "gpt-6.3-astra-healthcare (Fast)",
           "api_ids": [
             "gpt-6.3-astra-healthcare"
