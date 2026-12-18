@@ -197,7 +197,8 @@
       "name": "realtime-and-audio",
       "kind": "modality",
       "sections": [
-        "Realtime & Audio"
+        "Realtime & Audio",
+        "GPT-Live"
       ],
       "speeds": [
         "Standard"
