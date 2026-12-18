@@ -59,6 +59,7 @@
     "Images",
     "GPT-Live",
     "Realtime & Audio",
+    "GPT-Realtime",
     "Transcription",
     "Specialized models",
     "Tools",
@@ -198,7 +199,8 @@
       "kind": "modality",
       "sections": [
         "Realtime & Audio",
-        "GPT-Live"
+        "GPT-Live",
+        "GPT-Realtime"
       ],
       "speeds": [
         "Standard"
