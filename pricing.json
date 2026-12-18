@@ -2,7 +2,7 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-12-18T04:09:26Z",
+      "checked_utc": "2026-12-18T13:12:37Z",
       "updated": "2026-12-18",
       "source": "https://docs.mistral.ai/models",
       "sources": [
@@ -112,6 +112,7 @@
         "glm-5.4": {
           "in_per_mtok": 1.4,
           "out_per_mtok": 4.4,
+          "cache_read_per_mtok": 0.18,
           "in_per_mtok_batch": 0.7,
           "out_per_mtok_batch": 2.2,
           "batch_derived": "50% off the stated rate, as Mistral's batch API documentation states",
