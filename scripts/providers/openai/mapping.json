@@ -29,7 +29,9 @@
     "as 'Short context: ≤272K input tokens. Long context: >272K input tokens.' until",
     "2026-12-16, the same value written another way, and that sentence is not matched",
     "here: a page that reverts to it fails the run, which is the wanted outcome for a",
-    "sentence nobody has read since it was replaced.",
+    "sentence nobody has read since it was replaced. Since 2026-12-18 the page writes",
+    "it 'use **Short** for requests with up to 272,000 input tokens, including cached",
+    "input.', and both wordings are matched; any other still fails the run.",
     "",
     "`long_context_entire_request_note` is the sentence that says, for one model, that",
     "the Long rates apply to the entire request rather than only to the part of it past",
@@ -91,7 +93,7 @@
     "### Ultrafast pricing data": "Ultrafast",
     "### Ultrafast promotion pricing data": "Ultrafast"
   },
-  "long_context_note": "Use \\*\\*Short\\*\\* for up to (?P<limit>[0-9,]+K?) input tokens\\.",
+  "long_context_note": "(?:Use \\*\\*Short\\*\\* for up to|use \\*\\*Short\\*\\* for requests with up to) (?P<limit>[0-9,]+K?) input tokens",
   "long_context_entire_request_note": "For \\[[^\\]]*\\]\\(https://developers\\.openai\\.com/api/docs/models/(?P<id>[a-z0-9.\\-]+)\\), Long rates apply to the entire request\\.",
   "restricted_marker": "Trusted Access",
   "required_tables": [

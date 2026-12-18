@@ -149,10 +149,11 @@ def long_context_threshold(text: list[str], mapping: JSONDict) -> int | None:
     """N + 1 from the sentence that bounds short context: a prompt of N tokens is still
     billed at the short context rates, and N + 1 is the first billed at the long ones.
 
-    The page has stated that bound two ways, in the same number of tokens: "Short
+    The page has stated that bound three ways, in the same number of tokens: "Short
     context: ≤272K input tokens. Long context: >272K input tokens." until 2026-12-16,
-    and "Use **Short** for up to 272,000 input tokens. Above that, use **Long** where
-    available." since."""
+    "Use **Short** for up to 272,000 input tokens. Above that, use **Long** where
+    available." from 2026-12-16, and "use **Short** for requests with up to 272,000
+    input tokens, including cached input." since 2026-12-18."""
     pattern = re.compile(cast(str, mapping["long_context_note"]))
     limits = {_tokens(m["limit"]) for line in text for m in pattern.finditer(line)}
     if not limits:

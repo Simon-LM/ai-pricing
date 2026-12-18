@@ -58,6 +58,14 @@ ENTIRE_REQUEST = (" For [GPT‑6 Astra](https://developers.openai.com/api/docs/m
 ENTIRE_REQUEST_UNPRICED = ("For [GPT‑9.9 Vega](https://developers.openai.com/api/docs/models/"
                            "gpt-9.9-vega), Long rates apply to the entire request.")
 
+# The note as the page has worded it since 2026-12-18: lower case "use", "requests with"
+# inserted, "including cached input" added, and the rule stated globally rather than for
+# one model. Put into a copy of the fixture by the test that pins it.
+NOTE_2026_12_18 = ("For models and service tiers with **Long** rates, use **Short** for"
+                   " requests with up to 272,000 input tokens, including cached input."
+                   " Above 272,000 input tokens, Long rates apply to all input and output"
+                   " tokens in that request.")
+
 
 class ScrapeTestCase(unittest.TestCase):
     maxDiff = None
@@ -383,6 +391,14 @@ class TestTheLongContextNote(ScrapeTestCase):
         """The fixture carries that wording. "Up to 272,000 input tokens" means 272,001 is
         the first size billed at the long context rates."""
         code, _, stderr = self.run_scrape()
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.published()["gpt-6-sol"]["long_context_threshold"], 272001)
+
+    def test_the_threshold_comes_from_the_2026_12_18_wording(self) -> None:
+        """Same bound, reworded again on 2026-12-18: the threshold must not depend on
+        which sentence the page uses to state it."""
+        page = self.edited(NOTE, NOTE_2026_12_18)
+        code, _, stderr = self.run_scrape(page)
         self.assertEqual(code, 0, stderr)
         self.assertEqual(self.published()["gpt-6-sol"]["long_context_threshold"], 272001)
 
