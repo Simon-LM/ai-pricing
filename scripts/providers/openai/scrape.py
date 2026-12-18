@@ -273,14 +273,24 @@ def read_modality(table: Table, spec: JSONDict) -> Rows:
 
 
 def read_per_minute(table: Table, spec: JSONDict) -> Rows:
-    """Model | Price per minute."""
+    """Model | one rate per minute column, each named by the mapping.
+
+    A single `field` names one column (the shape until 2026-12-18); a `fields` list
+    names one field per rate column, in order -- the page split GPT-Live's single
+    "Price per minute" column into "Active rate" and "Standby rate" on 2026-12-18.
+    """
     where = f"{table.section} / {table.speed}"
+    fields = cast("list[str]", spec.get("fields") or [spec["field"]])
     rows: Rows = {}
     for cells in table.rows:
         key = model_id(cells[0], where)
-        value = price(cells[1], f"{where}, {key}")
-        if value is not None:
-            _add(rows, key, cast(str, spec["field"]), value, where)
+        for column, field_name in enumerate(fields, start=1):
+            # The page writes its rates "$0.05 / minute"; price() reads the figure, so the
+            # unit suffix is stripped here, in the one kind of table that carries it.
+            cell = re.sub(r"\s*/ minute\s*$", "", cells[column])
+            value = price(cell, f"{where}, {key}")
+            if value is not None:
+                _add(rows, key, field_name, value, where)
     return rows
 
 

@@ -356,7 +356,7 @@ class TestNotes(ScrapeTestCase):
         page = self.edited("\nGPT-Live\n", "\nGPT Live\n")
         code, _, stderr = self.run_scrape(page)
         self.assertEqual(code, 0, stderr)
-        self.assertIn("headed ['Model', 'Price per minute'], that the mapping does not name; not read", self.notes())
+        self.assertIn("headed ['Model', 'Active rate', 'Standby rate'], that the mapping does not name; not read", self.notes())
         self.assertEqual(self.published()["gpt-live-1"]["absent_since"], FIXED_NOW[:10])
 
     def test_a_tool_row_the_mapping_does_not_name(self) -> None:

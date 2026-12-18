@@ -356,9 +356,9 @@ GPT-Live
 
 ### Pricing Table data
 
-| Model | Price per minute |
-| --- | --- |
-| gpt-live-1 | $0.05 |
+| Model | Active rate | Standby rate |
+| --- | --- | --- |
+| gpt-live-1 | $0.05 | $0.02 |
 
 
 

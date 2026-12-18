@@ -1231,6 +1231,7 @@
         },
         "gpt-live-1": {
           "per_conversation_minute": 0.05,
+          "per_standby_conversation_minute": 0.02,
           "display_name": "gpt-live-1"
         },
         "gpt-live-transcribe": {

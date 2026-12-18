@@ -231,9 +231,13 @@
       ],
       "header": [
         "Model",
-        "Price per minute"
+        "Active rate",
+        "Standby rate"
       ],
-      "field": "per_conversation_minute"
+      "fields": [
+        "per_conversation_minute",
+        "per_standby_conversation_minute"
+      ]
     },
     {
       "name": "transcription",
