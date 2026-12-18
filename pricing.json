@@ -2,8 +2,8 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-12-16T21:24:47Z",
-      "updated": "2026-12-16",
+      "checked_utc": "2026-12-18T04:09:26Z",
+      "updated": "2026-12-18",
       "source": "https://docs.mistral.ai/models",
       "sources": [
         "https://docs.mistral.ai/models",
@@ -184,6 +184,32 @@
           "api_ids": [
             "ministral-8b-2512",
             "ministral-8b-latest"
+          ]
+        },
+        "mistral 5 flash": {
+          "in_per_mtok": 0.21,
+          "out_per_mtok": 0.6,
+          "cache_read_per_mtok": 0.025,
+          "in_per_mtok_batch": 0.105,
+          "out_per_mtok_batch": 0.3,
+          "batch_derived": "50% off the stated rate, as Mistral's batch API documentation states",
+          "display_name": "mistral 5 flash",
+          "api_ids": [
+            "mistral-5-flash",
+            "mistral-5-0-flash"
+          ]
+        },
+        "mistral 5 nano": {
+          "in_per_mtok": 0.105,
+          "out_per_mtok": 0.3,
+          "cache_read_per_mtok": 0.0125,
+          "in_per_mtok_batch": 0.0525,
+          "out_per_mtok_batch": 0.15,
+          "batch_derived": "50% off the stated rate, as Mistral's batch API documentation states",
+          "display_name": "mistral 5 nano",
+          "api_ids": [
+            "mistral-5-nano",
+            "mistral-5-0-nano"
           ]
         },
         "mistral 7b": {
