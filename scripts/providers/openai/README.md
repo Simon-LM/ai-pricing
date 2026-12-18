@@ -29,6 +29,7 @@ header row, word for word, as `mapping.json`'s `tables` states them:
 | Realtime & Audio | Standard | the same | text, `audio_*` and `image_*` fields; `tts-1` and `tts-1-hd` in `per_mchars` |
 | GPT-Live | Standard | Model, Price per minute | `per_conversation_minute` |
 | Transcription | Standard | Model, Use case, Input, Output, Estimated cost | see below |
+| Speech and transcription | Standard | Model, Use case, Audio input, Text input, Text output, Estimated cost | `audio_in_per_mtok`, `in_per_mtok`, `out_per_mtok`; see below |
 | Specialized models | Standard, Fast | Category, Model, prices | the same fields as the flagship models |
 | Tools | — | Tool, Details, Pricing | per row, see below |
 
@@ -109,12 +110,14 @@ entry prices a call:
 
 ## Transcription
 
-A model priced in tokens (`gpt-4o-transcribe`, $2.50 / $10.00 per million on 2026-11-18)
-publishes its token prices in `in_per_mtok` and `out_per_mtok`, as the page states them,
-without saying which kind of token the input is; its cost per minute is, in the page's
-own words, an estimate, and is not published. A model priced only per minute (Whisper,
-`gpt-transcribe`, the live transcription and translation models) publishes that, in
-`per_audio_minute`. The page names Whisper "Whisper", not by an id: it is keyed `whisper`.
+A model priced in tokens publishes its token prices. The current Speech and transcription
+table names Audio input, Text input and Text output separately: they become
+`audio_in_per_mtok`, `in_per_mtok` and `out_per_mtok`. Its Estimated cost column is, in
+the page's own words, an estimate, and is not published when token prices exist. The older
+Transcription table's single Input column publishes as `in_per_mtok`. A model priced only
+per minute (Whisper, `gpt-transcribe`, the live transcription and translation models)
+publishes that, in `per_audio_minute`. The page names Whisper "Whisper", not by an id: it
+is keyed `whisper`.
 
 ## The tools
 

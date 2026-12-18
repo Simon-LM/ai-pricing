@@ -295,25 +295,30 @@ def read_per_minute(table: Table, spec: JSONDict) -> Rows:
 
 
 def read_transcription(table: Table, spec: JSONDict) -> Rows:
-    """Model | Use case | Input | Output | Estimated cost.
+    """Model | Use case | token price columns | Estimated cost.
 
-    A model priced in tokens publishes its token prices: its cost per minute is, in the
+    The older table has one input and one output column. The current one separates
+    audio input, text input and text output; `fields` names those token columns in
+    order. A model priced in tokens publishes them: its cost per minute is, in the
     page's own words, an estimate. A model priced only per minute publishes that.
     """
     where = f"{table.section} / {table.speed}"
     per_minute = re.compile(r"\$(?P<amount>[0-9]+(?:\.[0-9]+)?) / minute")
+    fields = cast("list[str]", spec.get("fields", ["in_per_mtok", "out_per_mtok"]))
     rows: Rows = {}
     for cells in table.rows:
         key = model_id(cells[0].lower(), where)
+        if len(cells) != len(fields) + 3:
+            raise ScrapeError(f"{where}, {key}: {len(cells)} columns, expected {len(fields) + 3}.")
         entry = rows.setdefault(key, {"display_name": cells[0]})
-        tokens = [price(cells[2], f"{where}, {key}"), price(cells[3], f"{where}, {key}")]
-        for field_name, value in zip(("in_per_mtok", "out_per_mtok"), tokens):
+        tokens = [price(cell, f"{where}, {key}") for cell in cells[2:-1]]
+        for field_name, value in zip(fields, tokens):
             if value is not None:
                 entry[field_name] = value
         if all(t is None for t in tokens):
-            minute = per_minute.fullmatch(cells[4])
+            minute = per_minute.fullmatch(cells[-1])
             if minute is None:
-                raise ScrapeError(f"{where}, {key}: {cells[4]!r} is not a price per minute this can read.")
+                raise ScrapeError(f"{where}, {key}: {cells[-1]!r} is not a price per minute this can read.")
             entry[cast(str, spec["field"])] = Decimal(minute["amount"])
     return rows
 

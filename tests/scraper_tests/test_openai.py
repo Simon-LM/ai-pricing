@@ -295,6 +295,57 @@ class TestFigures(ScrapeTestCase):
         self.assertEqual(checked, 15)
 
 
+class TestSplitTranscription(ScrapeTestCase):
+    def split_transcription_page(self) -> str:
+        page = self.edited("\nTranscription\n", "\nSpeech and transcription\n")
+        old = """| Model | Use case | Input | Output | Estimated cost |
+| --- | --- | --- | --- | --- |
+| gpt-realtime-translate | Live translation | - | - | $0.034 / minute |
+| gpt-live-transcribe | Live transcription | - | - | $0.017 / minute |
+| gpt-realtime-whisper | Live transcription | - | - | $0.017 / minute |
+| gpt-transcribe | Transcription | - | - | $0.0045 / minute |
+| gpt-4o-transcribe | Transcription | $2.50 | $10.00 | $0.006 / minute |
+| gpt-4o-mini-transcribe | Transcription | $1.25 | $5.00 | $0.003 / minute |
+| gpt-4o-transcribe-diarize | Transcription + diarization | $2.50 | $10.00 | $0.006 / minute |
+| Whisper | Transcription | - | - | $0.006 / minute |
+"""
+        new = """| Model | Use case | Audio input | Text input | Text output | Estimated cost |
+| --- | --- | --- | --- | --- | --- |
+| gpt-realtime-translate | Live translation | - | - | - | $0.034 / minute |
+| gpt-live-transcribe | Live transcription | - | - | - | $0.017 / minute |
+| gpt-realtime-whisper | Live transcription | - | - | - | $0.017 / minute |
+| gpt-transcribe | Transcription | - | - | - | $0.0045 / minute |
+| gpt-4o-transcribe | Transcription | $6.00 | $2.50 | $10.00 | $0.006 / minute |
+| gpt-4o-mini-transcribe | Transcription | $3.00 | $1.25 | $5.00 | $0.003 / minute |
+| gpt-4o-transcribe-diarize | Transcription + diarization | $6.00 | $2.50 | $10.00 | $0.006 / minute |
+| Whisper | Transcription | - | - | - | $0.006 / minute |
+"""
+        self.assertEqual(page.count(old), 1, "fixture drift: split transcription table")
+        return page.replace(old, new)
+
+    def test_audio_and_text_token_prices_are_published_apart(self) -> None:
+        code, _, stderr = self.run_scrape(self.split_transcription_page())
+        self.assertEqual(code, 0, stderr)
+        models = self.published()
+        tokens = models["gpt-4o-transcribe"]
+        self.assertEqual(
+            (tokens["audio_in_per_mtok"], tokens["in_per_mtok"], tokens["out_per_mtok"]),
+            (6.0, 2.5, 10.0))
+        self.assertNotIn("per_audio_minute", tokens, "the page calls its cost per minute an estimate")
+        mini = models["gpt-4o-mini-transcribe"]
+        self.assertEqual((mini["audio_in_per_mtok"], mini["in_per_mtok"], mini["out_per_mtok"]),
+                         (3.0, 1.25, 5.0))
+        self.assertNotIn("Audio input", self.notes())
+
+    def test_minute_only_models_keep_their_minute_price(self) -> None:
+        code, _, stderr = self.run_scrape(self.split_transcription_page())
+        self.assertEqual(code, 0, stderr)
+        models = self.published()
+        self.assertEqual(models["gpt-realtime-translate"]["per_audio_minute"], 0.034)
+        self.assertEqual(models["gpt-live-transcribe"]["per_audio_minute"], 0.017)
+        self.assertEqual(models["whisper"], {"per_audio_minute": 0.006, "display_name": "Whisper"})
+
+
 class TestFailures(ScrapeTestCase):
     def test_a_renamed_column(self) -> None:
         page = self.edited("| Short context 30m write |", "| Short context 30-minute write |", count=7)
