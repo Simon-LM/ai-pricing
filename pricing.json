@@ -3193,7 +3193,7 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-12-18T17:55:25Z",
+      "checked_utc": "2026-12-18T18:03:45Z",
       "updated": "2026-12-18",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
@@ -4748,8 +4748,7 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime"
         },
         "gpt-realtime-1.5": {
           "in_per_mtok": 4.0,
@@ -4760,8 +4759,7 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-1.5",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-1.5"
         },
         "gpt-realtime-2": {
           "in_per_mtok": 4.0,
@@ -4772,8 +4770,7 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-2",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-2"
         },
         "gpt-realtime-2.1": {
           "in_per_mtok": 4.0,
@@ -4784,8 +4781,7 @@
           "audio_cache_read_per_mtok": 0.4,
           "image_in_per_mtok": 5.0,
           "image_cache_read_per_mtok": 0.5,
-          "display_name": "gpt-realtime-2.1",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-2.1"
         },
         "gpt-realtime-2.1-mini": {
           "in_per_mtok": 0.6,
@@ -4796,8 +4792,7 @@
           "audio_cache_read_per_mtok": 0.3,
           "image_in_per_mtok": 0.8,
           "image_cache_read_per_mtok": 0.08,
-          "display_name": "gpt-realtime-2.1-mini",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-2.1-mini"
         },
         "gpt-realtime-mini": {
           "in_per_mtok": 0.6,
@@ -4808,8 +4803,7 @@
           "audio_cache_read_per_mtok": 0.3,
           "image_in_per_mtok": 0.8,
           "image_cache_read_per_mtok": 0.08,
-          "display_name": "gpt-realtime-mini",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-mini"
         },
         "gpt-realtime-translate": {
           "per_audio_minute": 0.034,
