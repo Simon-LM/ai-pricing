@@ -51,7 +51,9 @@
     "",
     "'labels' overrides the unit when a row names itself. Two shapes use it. GLM 5.2",
     "states two input figures in '/M Tokens', ordinary and 'Cached input', which would",
-    "otherwise collide on in_per_mtok. And some of the older model pages state the unit",
+    "otherwise collide on in_per_mtok. GLM 5.4 states its cached input with the direction",
+    "'inputCached' and the label 'Cached', which no label names: that direction is",
+    "translated in 'denominators' instead. And some of the older model pages state the unit",
     "inside the label instead of in 'unit' -- 'Input (/M tokens)' and 'Output (/M",
     "tokens)', with 'unit' null -- and give BOTH rows the direction 'input', so the label",
     "is the only thing saying which side each figure is on. Those two labels are",
@@ -195,6 +197,9 @@
       "/1000 Pages": "per_1k_pages",
       "/1000 Annotated Pages": "per_1k_annotated_pages",
       "/Min": "per_audio_minute"
+    },
+    "inputCached": {
+      "/M Tokens": "cache_read_per_mtok"
     },
     "output": {
       "/M Tokens": "out_per_mtok",

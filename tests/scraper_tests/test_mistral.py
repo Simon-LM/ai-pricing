@@ -1752,6 +1752,20 @@ class TestMapping(unittest.TestCase):
         that back without anything else in the tests noticing."""
         self.assertNotIn("models", self.mapping())
 
+    def test_glm54_cached_input_direction_resolves(self) -> None:
+        """GLM 5.4 states its cached input with the direction 'inputCached' and the label
+        'Cached', which no entry of `labels` names. That direction must resolve through
+        `denominators` to cache_read_per_mtok, and the run must report no note -- the
+        2026-12-18 note said the price was not published for want of a field."""
+        entry, notes = scrape.docs_entry(
+            "glm-5.4",
+            {"isFree": False, "pricing": [{"direction": "inputCached", "unit": "/M Tokens",
+                                           "label": "Cached", "priceUsd": 0.18}]},
+            self.mapping(),
+        )
+        self.assertEqual(entry.get("cache_read_per_mtok"), 0.18)
+        self.assertEqual(notes, [])
+
     def test_three_pages_are_named_and_no_more(self) -> None:
         """The mapping names exactly the three pages that are read every run: the docs
         site for the prices, the batch API page for the one sentence the batch figures
