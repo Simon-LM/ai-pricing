@@ -3193,7 +3193,7 @@
       }
     },
     "openai": {
-      "checked_utc": "2026-12-18T18:45:05Z",
+      "checked_utc": "2026-12-18T21:46:56Z",
       "updated": "2026-12-18",
       "source": "https://developers.openai.com/api/docs/pricing.md",
       "sources": [
@@ -3329,26 +3329,25 @@
         "gpt-4o-mini-transcribe": {
           "in_per_mtok": 1.25,
           "out_per_mtok": 5.0,
-          "display_name": "gpt-4o-mini-transcribe",
-          "absent_since": "2026-12-12"
+          "audio_in_per_mtok": 3.0,
+          "display_name": "gpt-4o-mini-transcribe"
         },
         "gpt-4o-mini-tts": {
           "in_per_mtok": 0.6,
           "audio_out_per_mtok": 12.0,
-          "display_name": "gpt-4o-mini-tts",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-4o-mini-tts"
         },
         "gpt-4o-transcribe": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
-          "display_name": "gpt-4o-transcribe",
-          "absent_since": "2026-12-12"
+          "audio_in_per_mtok": 6.0,
+          "display_name": "gpt-4o-transcribe"
         },
         "gpt-4o-transcribe-diarize": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
-          "display_name": "gpt-4o-transcribe-diarize",
-          "absent_since": "2026-12-12"
+          "audio_in_per_mtok": 6.0,
+          "display_name": "gpt-4o-transcribe-diarize"
         },
         "gpt-5": {
           "in_per_mtok": 1.25,
@@ -4533,6 +4532,8 @@
           "cache_read_per_mtok": 0.4,
           "cache_write_30m_per_mtok": 10.0,
           "cache_write_12h_per_mtok": 20.0,
+          "audio_in_per_mtok": 8.0,
+          "audio_cache_read_per_mtok": 0.4,
           "in_per_mtok_batch": 4.0,
           "out_per_mtok_batch": 20.0,
           "cache_read_per_mtok_batch": 0.2,
@@ -4604,24 +4605,21 @@
           "out_per_mtok": 10.0,
           "audio_in_per_mtok": 32.0,
           "audio_out_per_mtok": 64.0,
-          "display_name": "gpt-audio",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-audio"
         },
         "gpt-audio-1.5": {
           "in_per_mtok": 2.5,
           "out_per_mtok": 10.0,
           "audio_in_per_mtok": 32.0,
           "audio_out_per_mtok": 64.0,
-          "display_name": "gpt-audio-1.5",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-audio-1.5"
         },
         "gpt-audio-mini": {
           "in_per_mtok": 0.6,
           "out_per_mtok": 2.4,
           "audio_in_per_mtok": 10.0,
           "audio_out_per_mtok": 20.0,
-          "display_name": "gpt-audio-mini",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-audio-mini"
         },
         "gpt-image-1-mini": {
           "in_per_mtok": 2.0,
@@ -4736,8 +4734,7 @@
         },
         "gpt-live-transcribe": {
           "per_audio_minute": 0.017,
-          "display_name": "gpt-live-transcribe",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-live-transcribe"
         },
         "gpt-realtime": {
           "in_per_mtok": 4.0,
@@ -4807,18 +4804,15 @@
         },
         "gpt-realtime-translate": {
           "per_audio_minute": 0.034,
-          "display_name": "gpt-realtime-translate",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-translate"
         },
         "gpt-realtime-whisper": {
           "per_audio_minute": 0.017,
-          "display_name": "gpt-realtime-whisper",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-realtime-whisper"
         },
         "gpt-transcribe": {
           "per_audio_minute": 0.0045,
-          "display_name": "gpt-transcribe",
-          "absent_since": "2026-12-12"
+          "display_name": "gpt-transcribe"
         },
         "o3": {
           "in_per_mtok": 2.0,
@@ -4875,13 +4869,11 @@
         },
         "tts-1": {
           "per_mchars": 15.0,
-          "display_name": "tts-1",
-          "absent_since": "2026-12-12"
+          "display_name": "tts-1"
         },
         "tts-1-hd": {
           "per_mchars": 30.0,
-          "display_name": "tts-1-hd",
-          "absent_since": "2026-12-12"
+          "display_name": "tts-1-hd"
         },
         "web_search": {
           "per_1k_calls": 10.0,
@@ -4900,8 +4892,7 @@
         },
         "whisper": {
           "per_audio_minute": 0.006,
-          "display_name": "Whisper",
-          "absent_since": "2026-12-12"
+          "display_name": "Whisper"
         }
       }
     },
