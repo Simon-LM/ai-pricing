@@ -37,6 +37,10 @@
     "the Long rates apply to the entire request rather than only to the part of it past",
     "the threshold. The model is named by the id in the page's own link, which is the id",
     "its tables state, not the display label beside it.",
+    "`long_context_entire_request_global_note` is the same rule stated for every model",
+    "at once, as the page has worded it since 2026-12-18: 'Above 272,000 input tokens,",
+    "Long rates apply to all input and output tokens in that request.' When it matches,",
+    "the marker is written on every entry that carries long context prices.",
     "",
     "Not published, and why (scripts/providers/openai/README.md says more): the models",
     "whose category carries `restricted_marker` ('Trusted Access'), sold only to",
@@ -95,6 +99,7 @@
   },
   "long_context_note": "(?:Use \\*\\*Short\\*\\* for up to|use \\*\\*Short\\*\\* for requests with up to) (?P<limit>[0-9,]+K?) input tokens",
   "long_context_entire_request_note": "For \\[[^\\]]*\\]\\(https://developers\\.openai\\.com/api/docs/models/(?P<id>[a-z0-9.\\-]+)\\), Long rates apply to the entire request\\.",
+  "long_context_entire_request_global_note": "Above [0-9,]+K? input tokens, Long rates apply to all input and output tokens in that request\\.",
   "restricted_marker": "Trusted Access",
   "required_tables": [
     "flagship-context",

@@ -175,6 +175,19 @@ def entire_request_models(text: list[str], mapping: JSONDict) -> set[str]:
     return {m["id"] for line in text for m in pattern.finditer(line)}
 
 
+def entire_request_global(text: list[str], mapping: JSONDict) -> bool:
+    """Whether the page states the entire-request rule for every model at once.
+
+    Since 2026-12-18 the page says it in one sentence covering all models with Long
+    rates: "Above 272,000 input tokens, Long rates apply to all input and output tokens
+    in that request." Before that it named one model per sentence, which
+    `entire_request_models` reads. The two wordings are alternatives: a page carrying
+    neither states nothing, and the marker stays absent.
+    """
+    pattern = re.compile(cast(str, mapping["long_context_entire_request_global_note"]))
+    return any(pattern.search(line) for line in text)
+
+
 # --------------------------------------------------------------------------------------
 # Reading each kind of table into fields
 # --------------------------------------------------------------------------------------
@@ -476,6 +489,10 @@ def extract_models(page: str, mapping: JSONDict) -> tuple[dict[str, JSONDict], l
                          f"run publishes no entry under that id; the claim is not published")
             continue
         out[key]["long_context_entire_request"] = True
+    if entire_request_global(text, mapping):
+        for entry in out.values():
+            if any(field.endswith("_long_context") for field in entry):
+                entry["long_context_entire_request"] = True
     return out, notes
 
 

@@ -402,6 +402,18 @@ class TestTheLongContextNote(ScrapeTestCase):
         self.assertEqual(code, 0, stderr)
         self.assertEqual(self.published()["gpt-6-sol"]["long_context_threshold"], 272001)
 
+    def test_the_global_rule_marks_every_entry_with_long_context_prices(self) -> None:
+        """Since 2026-12-18 the page states the rule for all models at once: every entry
+        carrying long context prices is marked, and an entry without them is not."""
+        page = self.edited(NOTE, NOTE_2026_12_18)
+        code, _, stderr = self.run_scrape(page)
+        self.assertEqual(code, 0, stderr)
+        models = self.published()
+        self.assertIs(models["gpt-6-sol"]["long_context_entire_request"], True)
+        self.assertIs(models["gpt-6-astra"]["long_context_entire_request"], True)
+        self.assertNotIn("long_context_entire_request", models["gpt-4o"],
+                         "no long context prices, so the global rule says nothing about it")
+
     def test_the_rule_is_published_on_the_model_it_names(self) -> None:
         page = self.edited(NOTE, f"{NOTE}{ENTIRE_REQUEST}")
         code, _, stderr = self.run_scrape(page)

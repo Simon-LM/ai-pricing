@@ -187,8 +187,9 @@ order: `in_per_mtok_batch_long_context`.
 **`long_context_entire_request` is what the source says about the whole request.** It is
 read off the source's own sentence and written only where it states one: the entry whose
 long rates are billed on the **entire** request once it passes the threshold, rather than
-only on the part of it past that size. Absent means the source says nothing either way --
-not that it says the opposite.
+only on the part of it past that size. The source may state it for one entry or for all
+of them at once; in the second case every entry carrying long context prices is marked.
+Absent means the source says nothing either way -- not that it says the opposite.
 
 **`batch_derived` says a `_batch` figure was worked out.** Most sources state their batch
 rates and they are read as stated. Mistral states one sentence, "We offer a 50% discount

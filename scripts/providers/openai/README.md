@@ -79,11 +79,14 @@ states the size in full since 2026-12-16 and as "≤272K" before that, in the sa
 of tokens either way. A model name that carries its own must agree with it, and the note
 is not part of the id.
 
-The same sentence states a rule for one model: "For GPT‑6.3 Astra, Long rates apply to
-the entire request." It is published as `long_context_entire_request` on the entry that
-sentence names, and nowhere else. The page states it for that one model and is silent
-about the rest, so the field is absent on them rather than false; it is read from the id
-in the sentence's own link, which is the id the tables state.
+The page also states a rule about the whole request. Until 2026-12-18 it named one model
+per sentence -- "For GPT‑6.3 Astra, Long rates apply to the entire request." -- and the
+marker was published on the entry that sentence names, and nowhere else, the id being read
+from the sentence's own link. Since 2026-12-18 the page states it for every model at once
+("Above 272,000 input tokens, Long rates apply to all input and output tokens in that
+request."), and the marker is then written on every entry that carries long context
+prices. An entry without long context prices never carries it: absent means the source
+says nothing about that entry, not that it says the opposite.
 
 The specialized models state long context the same way since 2026-11-18: a legal model
 has a `(short context)` row and a `(long context)` row, which become one entry, and the
