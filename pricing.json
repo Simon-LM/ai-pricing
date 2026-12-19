@@ -2552,8 +2552,8 @@
       }
     },
     "perplexity": {
-      "checked_utc": "2026-12-17T08:50:46Z",
-      "updated": "2026-12-17",
+      "checked_utc": "2026-12-19T06:34:41Z",
+      "updated": "2026-12-19",
       "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
       "sources": [
         "https://docs.perplexity.ai/docs/getting-started/pricing",
@@ -2680,6 +2680,12 @@
           "cache_read_per_mtok": 0.15,
           "display_name": "google/gemini-4-neon"
         },
+        "google/gemini-helium": {
+          "in_per_mtok": 1.5,
+          "out_per_mtok": 7.5,
+          "cache_read_per_mtok": 0.075,
+          "display_name": "google/gemini-helium"
+        },
         "guardian-1-decider": {
           "in_per_mtok": 0.02,
           "display_name": "guardian-1-decider"
@@ -2780,6 +2786,16 @@
           "cache_read_per_mtok_long_context": 0.2,
           "long_context_threshold": 272001,
           "display_name": "openai/gpt-6.1-sol"
+        },
+        "openai/gpt-6.1-terra": {
+          "in_per_mtok": 1.0,
+          "out_per_mtok": 5.0,
+          "cache_read_per_mtok": 0.05,
+          "in_per_mtok_long_context": 2.0,
+          "out_per_mtok_long_context": 7.5,
+          "cache_read_per_mtok_long_context": 0.1,
+          "long_context_threshold": 272001,
+          "display_name": "openai/gpt-6.1-terra"
         },
         "openai/gpt-6.2-astra": {
           "in_per_mtok": 8.0,
