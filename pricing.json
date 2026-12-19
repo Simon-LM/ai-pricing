@@ -4897,8 +4897,8 @@
       }
     },
     "google": {
-      "checked_utc": "2026-12-18T03:35:12Z",
-      "updated": "2026-12-18",
+      "checked_utc": "2026-12-19T03:34:57Z",
+      "updated": "2026-12-19",
       "source": "https://aistudio.google.com/docs/pricing.md",
       "sources": [
         "https://aistudio.google.com/docs/pricing.md"
@@ -5693,6 +5693,33 @@
           "audio_in_per_mtok_batch": 3.25,
           "video_in_per_mtok_batch": 6.0,
           "display_name": "gemini-embedding-2"
+        },
+        "gemini-helium": {
+          "in_per_mtok": 1.5,
+          "out_per_mtok": 7.5,
+          "cache_read_per_mtok": 0.075,
+          "in_per_mtok_batch": 0.75,
+          "out_per_mtok_batch": 3.75,
+          "cache_read_per_mtok_batch": 0.0375,
+          "display_name": "gemini-helium"
+        },
+        "gemini-helium (flex)": {
+          "in_per_mtok": 0.75,
+          "out_per_mtok": 3.75,
+          "cache_read_per_mtok": 0.0375,
+          "display_name": "gemini-helium (flex)",
+          "api_ids": [
+            "gemini-helium"
+          ]
+        },
+        "gemini-helium (priority)": {
+          "in_per_mtok": 2.7,
+          "out_per_mtok": 13.5,
+          "cache_read_per_mtok": 0.135,
+          "display_name": "gemini-helium (priority)",
+          "api_ids": [
+            "gemini-helium"
+          ]
         },
         "gemini-live-1": {
           "in_per_mtok": 0.75,
