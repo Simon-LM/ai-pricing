@@ -2034,7 +2034,7 @@
       }
     },
     "scaleway": {
-      "checked_utc": "2026-12-14T03:02:09Z",
+      "checked_utc": "2026-12-21T03:01:37Z",
       "updated": "2026-11-17",
       "source": "https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products?product_types=generative_apis&page_size=500",
       "currency": "EUR",
