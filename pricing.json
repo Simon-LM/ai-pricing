@@ -2,7 +2,7 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-12-18T13:12:37Z",
+      "checked_utc": "2026-12-21T04:10:47Z",
       "updated": "2026-12-18",
       "source": "https://docs.mistral.ai/models",
       "sources": [
