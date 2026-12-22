@@ -234,7 +234,7 @@ jobs:
       - name: Report what was found
         run: |
           {
-            echo "### Google Cloud Cloud price check"
+            echo "### Google Cloud price check"
             echo '```'
             cat .ci-out/summary.txt
             echo '```'
