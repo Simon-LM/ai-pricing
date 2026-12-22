@@ -83,6 +83,9 @@ jobs:
           scrape-script: scripts/providers/google/scrape.py
           scrape-name: Read the Google Gemini API pricing page
           source-page: https://aistudio.google.com/docs/pricing.md
+          source-label: Page
+          source-page-secondary: ''
+          source-secondary-label: ''
           dry_run: ${{ inputs.dry_run }}
           event_name: ${{ github.event_name }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

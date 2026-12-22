@@ -103,6 +103,9 @@ PROVIDER_VALUES = {
         "scrape-script": "scripts/providers/google/scrape.py",
         "scrape-name": "Read the Google Gemini API pricing page",
         "source-page": "https://aistudio.google.com/docs/pricing.md",
+        "source-label": "Page",
+        "source-page-secondary": "''",
+        "source-secondary-label": "''",
         "api-key": "''",
         "report-unconfirmed": "'false'",
         "event_name": "${{ github.event_name }}",
@@ -114,8 +117,8 @@ PROVIDER_VALUES = {
 ACTION_CALL = "uses: ./.github/actions/refresh-provider"
 INPUT_KEYS = {
     "provider-name", "slug", "test-module", "scrape-script", "scrape-name",
-    "source-page", "dry_run", "event_name", "github-token", "api-key",
-    "report-unconfirmed",
+    "source-page", "source-label", "source-page-secondary", "source-secondary-label",
+    "dry_run", "event_name", "github-token", "api-key", "report-unconfirmed",
 }
 
 

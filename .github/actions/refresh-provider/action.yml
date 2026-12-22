@@ -14,6 +14,14 @@ inputs:
     required: true
   source-page:
     required: true
+  source-label:
+    required: true
+  source-page-secondary:
+    required: false
+    default: ''
+  source-secondary-label:
+    required: false
+    default: ''
   dry_run:
     required: true
   event_name:
@@ -141,7 +149,14 @@ runs:
             echo '```'
             echo
             echo "Run: ${RUN_URL}"
-            echo "Page: ${{ inputs.source-page }}"
+            echo "${{ inputs.source-label }}: ${{ inputs.source-page }}"
+            if [ -n "${{ inputs.source-page-secondary }}" ]; then
+              if [ -n "${{ inputs.source-secondary-label }}" ]; then
+                echo "${{ inputs.source-secondary-label }}: ${{ inputs.source-page-secondary }}"
+              else
+                echo "       ${{ inputs.source-page-secondary }}"
+              fi
+            fi
             cat <<'OUTRO'
 
           The reason is quoted above, and it is one of three things.
