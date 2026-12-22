@@ -90,8 +90,85 @@ def names(module: str, text: str) -> bool:
     return re.search(re.escape(module) + r"(?![A-Za-z0-9_])", text) is not None
 
 
+REFRESH_ACTION = REPO_ROOT / ".github" / "actions" / "refresh-provider" / "action.yml"
+
+# Values used to read the effective Google workflow: the caller envelope plus the
+# composite action with its provider inputs resolved. Dry-run expressions stay visible
+# so their guards can be audited independently.
+PROVIDER_VALUES = {
+    "google": {
+        "provider-name": "Google",
+        "slug": "google",
+        "test-module": "tests.scraper_tests.test_google",
+        "scrape-script": "scripts/providers/google/scrape.py",
+        "scrape-name": "Read the Google Gemini API pricing page",
+        "source-page": "https://aistudio.google.com/docs/pricing.md",
+        "api-key": "''",
+        "report-unconfirmed": "'false'",
+        "event_name": "${{ github.event_name }}",
+        "github-token": "${{ secrets.GITHUB_TOKEN }}",
+    },
+}
+
+
+ACTION_CALL = "uses: ./.github/actions/refresh-provider"
+INPUT_KEYS = {
+    "provider-name", "slug", "test-module", "scrape-script", "scrape-name",
+    "source-page", "dry_run", "event_name", "github-token", "api-key",
+    "report-unconfirmed",
+}
+
+
+def caller_inputs(caller: str) -> dict[str, str]:
+    """Read the actual `with` values, so mutations in the caller are visible."""
+    if ACTION_CALL not in caller:
+        return {}
+    values: dict[str, str] = {}
+    for line in caller.split(ACTION_CALL, 1)[1].splitlines()[1:]:
+        if re.match(r"^\s*- ", line):
+            break
+        match = re.match(r"^\s+([a-zA-Z0-9_-]+):\s*(.*?)\s*$", line)
+        if match and match.group(1) in INPUT_KEYS:
+            values[match.group(1)] = match.group(2)
+    return values
+
+
+def resolve_action(caller: str, action: str, defaults: dict[str, str]) -> str:
+    values = dict(defaults)
+    values.update(caller_inputs(caller))
+    for key, value in values.items():
+        action = action.replace("${{ inputs." + key + " }}", value)
+    return caller + "\n" + action
+
+
 def workflow(slug: str) -> str:
-    return (WORKFLOWS / f"refresh-{slug}.yml").read_text(encoding="utf-8")
+    caller = (WORKFLOWS / f"refresh-{slug}.yml").read_text(encoding="utf-8")
+    if ACTION_CALL not in caller or not REFRESH_ACTION.is_file():
+        return caller
+    action = REFRESH_ACTION.read_text(encoding="utf-8")
+    return resolve_action(caller, action, PROVIDER_VALUES.get(slug, {}))
+
+
+class TestEffectiveWorkflowView(unittest.TestCase):
+    def setUp(self) -> None:
+        self.caller = (WORKFLOWS / "refresh-google.yml").read_text(encoding="utf-8")
+        self.action = REFRESH_ACTION.read_text(encoding="utf-8")
+
+    def test_caller_module_mutation_is_visible(self) -> None:
+        mutated = self.caller.replace(
+            "test-module: tests.scraper_tests.test_google",
+            "test-module: tests.scraper_tests.test_openai",
+        )
+        self.assertNotEqual(mutated, self.caller)
+        resolved = resolve_action(mutated, self.action, PROVIDER_VALUES["google"])
+        self.assertTrue(names("tests.scraper_tests.test_openai", resolved))
+        self.assertFalse(names("tests.scraper_tests.test_google", resolved))
+
+    def test_candidate_check_mutation_is_visible(self) -> None:
+        mutated = self.action.replace("AI_PRICING_FILE=", "AI_PRICING_REMOVED=")
+        self.assertNotEqual(mutated, self.action)
+        resolved = resolve_action(self.caller, mutated, PROVIDER_VALUES["google"])
+        self.assertNotIn("AI_PRICING_FILE=", resolved)
 
 
 class TestEveryRefreshRunsDaily(unittest.TestCase):
