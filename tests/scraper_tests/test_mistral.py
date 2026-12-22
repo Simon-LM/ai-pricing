@@ -378,6 +378,34 @@ class TestUnchanged(ScrapeTestCase):
         self.assertNotIn("api_ids", entry)
         self.assertIn("no callable identifier", self.notes())
 
+    def test_an_identifier_gap_already_published_is_not_reported_twice(self) -> None:
+        """The second run sees the same missing id in the published block: no new note."""
+        self.edit(self.docs_url("ocr-4-1"), '\\"modelIds\\":', '\\"modelIDX\\":', expected_count=None)
+        code, _, _ = self.run_scrape()
+        self.assertEqual(code, 0)
+        self.assertIn("no callable identifier", self.notes())
+
+        self.current.write_bytes((self.out_dir / "updated.json").read_bytes())
+        self.current_bytes = self.current.read_bytes()
+        self.out_dir = self.tmp / "second-run"
+        code, _, _ = self.run_scrape()
+        self.assertEqual(code, 0)
+        self.assertNotIn("no callable identifier", self.notes())
+
+    def test_a_retirement_already_passed_does_not_claim_a_published_price(self) -> None:
+        """A never-published retired model must not produce a misleading price note."""
+        published = json.loads(self.current_bytes)
+        published["providers"]["mistral"]["models"].pop("mistral large 2.1", None)
+        self.current.write_text(json.dumps(published, indent=2) + "\n", encoding="utf-8")
+        self.current_bytes = self.current.read_bytes()
+        self.edit("https://docs.mistral.ai/models/mistral-large-2-1-24-11", '\\"modelIds\\":', '\\"modelIDX\\":', expected_count=None)
+
+        code, _, _ = self.run_scrape()
+        self.assertEqual(code, 0)
+        self.assertNotIn("mistral large 2.1", self.models("stamped.json"))
+        self.assertNotIn("no callable identifier", self.notes())
+        self.assertNotIn("mistral large 2.1", self.notes())
+
     def test_the_products_are_published_unpriced_with_the_prices_last_observed(self) -> None:
         """The page that used to state these figures was retired in 2026-10 and is not
         read any more. The figures beside the marker are the last ones actually
@@ -1046,6 +1074,22 @@ class TestVoiceAgents(ScrapeTestCase):
         self.assertIn("still offered and still not free", self.notes())
         self.assertIn("no longer states a price", self.notes())
         self.assert_current_untouched()
+
+    def test_the_voice_agents_absence_is_not_reported_twice(self) -> None:
+        """Once every row carries unpriced_since, the scraper note stays silent."""
+        self.without_markers()
+        self.edit(API_PRICING, self.SECTION, '\\"sectionId\\":\\"voice-assistants\\"')
+        code, _, _ = self.run_scrape()
+        self.assertEqual(code, 0)
+        self.assertIn("Voice Agents API", self.notes())
+
+        self.current.write_bytes((self.out_dir / "updated.json").read_bytes())
+        self.current_bytes = self.current.read_bytes()
+        self.out_dir = self.tmp / "second-voice-run"
+        code, _, _ = self.run_scrape()
+        self.assertEqual(code, 0)
+        self.assertNotIn("Voice Agents API", self.notes())
+        self.assertNotIn("still offered and still not free", self.notes())
 
     def test_a_section_that_stops_stating_its_unit_fails_the_run(self) -> None:
         self.edit(API_PRICING, self.UNIT, "billed per session")

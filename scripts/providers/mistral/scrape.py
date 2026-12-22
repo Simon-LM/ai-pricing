@@ -551,10 +551,11 @@ def extract_docs_models(
 ) -> tuple[dict[str, JSONDict], list[str]]:
     """Read every model the docs index currently lists, and price it.
 
-    `current_block` is the published block, read only when the batch discount cannot be
-    read off its page: it holds the rate Mistral last stated, in the `batch_derived`
-    markers, and a figure derived on that rate is still worth publishing -- marked, and
-    reported -- where publishing nothing is not.
+    `current_block` is the published block, read when the batch discount cannot be
+    read off its page and to avoid repeating an identifier gap already published: it
+    holds the rate Mistral last stated, in the `batch_derived` markers, and a figure
+    derived on that rate is still worth publishing -- marked, and reported -- where
+    publishing nothing is not.
     """
     batch = mapping.get("batch")
     if not isinstance(batch, dict) or not batch.get("source") or not batch.get("fields"):
@@ -656,10 +657,18 @@ def extract_docs_models(
         if api_ids:
             entry["api_ids"] = api_ids
         else:
-            notes.append(
-                f"{model_id}: the page states no callable identifier. Its price is "
-                f"published, but a consumer has nothing to pass as the model."
+            published = (current_block or {}).get("models", {}).get(model_id)
+            retires_on = entry.get("retires_on")
+            retirement_passed = (
+                isinstance(retires_on, str)
+                and retires_on < provider_runner.run_date().isoformat()
             )
+            already_reported = published is not None and "api_ids" not in published
+            if not already_reported and not retirement_passed:
+                notes.append(
+                    f"{model_id}: the page states no callable identifier. Its price is "
+                    f"published, but a consumer has nothing to pass as the model."
+                )
         models[model_id] = entry
 
     if not models:
@@ -967,7 +976,9 @@ _VOICE_NO_SOURCE_REASON = (
 )
 
 
-def _voice_agents_unpriced(spec: JSONDict, url: str) -> tuple[dict[str, JSONDict], list[str]]:
+def _voice_agents_unpriced(
+    spec: JSONDict, url: str, current_block: JSONDict | None = None
+) -> tuple[dict[str, JSONDict], list[str]]:
     """The Voice Agents rows the mapping names, published sold-but-unpriced.
 
     The price cannot be read any more: on 2026-11-26 the section that carried it went,
@@ -977,19 +988,27 @@ def _voice_agents_unpriced(spec: JSONDict, url: str) -> tuple[dict[str, JSONDict
     the products are -- still sold, still not free, with no price this file can state --
     and the runner stamps the transition, keeps the last figure observed beside the
     marker, and reports it once. The row names travel in the mapping so that the same
-    keys are produced whether the price is read or not.
+    keys are produced whether the price is read or not. When every row already carries
+    `unpriced_since` in `current_block`, the scraper note is not repeated either.
     """
     prefix = cast(str, spec["key_prefix"])
     entries: dict[str, JSONDict] = {
         key: {"kind": "product", "display_name": key, "unpriced": _VOICE_NO_SOURCE_REASON}
         for key in (f"{prefix} ({row.strip().lower()})" for row in cast("list[str]", spec["rows"]))
     }
-    notes = [
-        f"{url}: the {spec['section']!r} section that priced the Voice Agents API is no "
-        f"longer on the page, and nothing else states a price for it. Its rows are "
-        f"published sold-but-unpriced; put the price back in the mapping's "
-        f"`voice_agents` block when a page states it again."
-    ]
+    published = (current_block or {}).get("models", {})
+    already_unpriced = all(
+        published.get(key, {}).get("unpriced_since") for key in entries
+    )
+    if already_unpriced:
+        notes = []
+    else:
+        notes = [
+            f"{url}: the {spec['section']!r} section that priced the Voice Agents API is no "
+            f"longer on the page, and nothing else states a price for it. Its rows are "
+            f"published sold-but-unpriced; put the price back in the mapping's "
+            f"`voice_agents` block when a page states it again."
+        ]
     return entries, notes
 
 
@@ -1050,7 +1069,9 @@ def _rows(node: object) -> Iterator[tuple[str, str]]:
             yield from _rows(inner)
 
 
-def voice_agent_entries(html_text: str, spec: JSONDict) -> tuple[dict[str, JSONDict], list[str]]:
+def voice_agent_entries(
+    html_text: str, spec: JSONDict, current_block: JSONDict | None = None
+) -> tuple[dict[str, JSONDict], list[str]]:
     """The Voice Agents API's prices, from the API pricing page's "Voice agents" table.
 
     The section is read strictly where it is still there: it must say what its unit is,
@@ -1069,7 +1090,7 @@ def voice_agent_entries(html_text: str, spec: JSONDict) -> tuple[dict[str, JSOND
     url = cast(str, spec["source"])
     text = next((c for c in nextjs_flight.decoded_chunks(html_text) if f'"sectionId":"{section}"' in c), None)
     if text is None:
-        return _voice_agents_unpriced(spec, url)
+        return _voice_agents_unpriced(spec, url, current_block)
 
     notes = [
         f"{url}: a section {other!r} that lists no model and that nothing here reads; "
@@ -1159,7 +1180,7 @@ def extract_new_models(
         models = union_api_models(models, api_models)
 
     spec = cast(JSONDict, mapping["voice_agents"])
-    voice, voice_notes = voice_agent_entries(fetch(cast(str, spec["source"])), spec)
+    voice, voice_notes = voice_agent_entries(fetch(cast(str, spec["source"])), spec, current_block)
     notes += voice_notes
 
     products = frozen_products(mapping)
