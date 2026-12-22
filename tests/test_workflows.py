@@ -173,6 +173,21 @@ class TestARefreshRunsOnlyItsOwnProvidersTests(unittest.TestCase):
                 )
 
 
+class TestDryRunHasNoSideEffects(unittest.TestCase):
+    def test_google_failure_report_skips_gh_only_in_dry_run(self) -> None:
+        text = workflow("google")
+        guard = 'if [ "${{ inputs.dry_run }}" = "true" ]; then'
+        self.assertIn(guard, text)
+        start = text.index(guard)
+        else_match = re.search(r"\n\s*else\n", text[start:])
+        self.assertIsNotNone(else_match)
+        else_at = start + else_match.start()
+        dry_branch = text[start:else_at]
+        self.assertNotIn("gh issue", dry_branch)
+        self.assertIn("cat /tmp/issue-body.md", dry_branch)
+        self.assertIn("EXISTING=\"$(gh issue list", text[else_at:])
+
+
 class TestTheCandidateIsTestedBeforeItIsPublished(unittest.TestCase):
     """The file a refresh commits is not the file its tests read. Asking the question
     of the candidate too is what stops a block that fails its own tests from being

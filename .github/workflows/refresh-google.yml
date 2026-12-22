@@ -208,25 +208,31 @@ jobs:
           OUTRO
           } > /tmp/issue-body.md
 
-          # One issue per outage, not one per week: comment on the open one if there is one.
-          # Scoped to a Google-specific label so a stuck Mistral failure never suppresses a
-          # fresh Google notification or vice versa.
-          EXISTING="$(gh issue list --label scraper-failure:google --state open --limit 1 --json number --jq '.[0].number // empty')"
-          if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --body-file /tmp/issue-body.md
-            echo "Commented on existing issue #$EXISTING"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "::notice::Dry run - failure reported without creating or commenting an issue."
+            cat /tmp/issue-body.md
           else
-            gh label create scraper-failure:google --color d73a4a --description "The Google price scraper could not complete" 2>/dev/null || true
-            # --assignee, not just the label: being assigned notifies the owner
-            # through a different channel than watching the repository, one that is
-            # on by default and that a busy notification inbox does not bury. It also
-            # subscribes them to the issue, so the `gh issue comment` path above --
-            # taken on every repeat failure -- notifies them too.
-            gh issue create \
-              --assignee ${{ github.repository_owner }} \
-              --title "Google price check failed on $(date -u +%Y-%m-%d)" \
-              --label scraper-failure:google \
-              --body-file /tmp/issue-body.md
+            # One issue per outage, not one per week: comment on the open one if there is one.
+            # Scoped to a Google-specific label so a stuck Mistral failure never suppresses a
+            # fresh Google notification or vice versa.
+            EXISTING="$(gh issue list --label scraper-failure:google --state open --limit 1 --json number --jq '.[0].number // empty')"
+            if [ -n "$EXISTING" ]; then
+              gh issue comment "$EXISTING" --body-file /tmp/issue-body.md
+              echo "Commented on existing issue #$EXISTING"
+            else
+              gh label create scraper-failure:google --color d73a4a --description "The Google price scraper could not complete" 2>/dev/null || true
+              # --assignee, not just the label: being assigned notifies the owner
+              # through a different channel than watching the repository, one that is
+              # on by default and that a busy notification inbox does not bury. It also
+              # subscribes them to the issue, so the `gh issue comment` path above --
+              # taken on every repeat failure -- notifies them too.
+              gh issue create \
+                --assignee ${{ github.repository_owner }} \
+                --title "Google price check failed on $(date -u +%Y-%m-%d)" \
+                --label scraper-failure:google \
+                --body-file /tmp/issue-body.md
+            fi
+
           fi
 
           echo "::error::The Google price check failed. pricing.json was left untouched."
