@@ -260,7 +260,7 @@ class TestDryRunHasNoSideEffects(unittest.TestCase):
         self.assertIn(guard, text)
         start = text.index(guard)
         else_match = re.search(r"\n\s*else\n", text[start:])
-        self.assertIsNotNone(else_match)
+        assert else_match is not None
         else_at = start + else_match.start()
         dry_branch = text[start:else_at]
         self.assertNotIn("gh issue", dry_branch)
