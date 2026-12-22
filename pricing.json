@@ -2034,8 +2034,8 @@
       }
     },
     "scaleway": {
-      "checked_utc": "2026-12-21T03:01:37Z",
-      "updated": "2026-11-17",
+      "checked_utc": "2026-12-22T03:01:38Z",
+      "updated": "2026-12-22",
       "source": "https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products?product_types=generative_apis&page_size=500",
       "currency": "EUR",
       "models": {
@@ -2060,7 +2060,17 @@
           "in_per_mtok_batch": 0.3,
           "out_per_mtok_batch": 0.9,
           "cache_read_per_mtok_batch": 0.06,
-          "display_name": "deepseek-v4.1-flash-1017"
+          "display_name": "deepseek-v4.1-flash-1017",
+          "absent_since": "2026-12-22"
+        },
+        "deepseek-v4.1-flash-1214": {
+          "in_per_mtok": 0.6,
+          "out_per_mtok": 1.8,
+          "cache_read_per_mtok": 0.12,
+          "in_per_mtok_batch": 0.3,
+          "out_per_mtok_batch": 0.9,
+          "cache_read_per_mtok_batch": 0.06,
+          "display_name": "deepseek-v4.1-flash-1214"
         },
         "gemma-4-26b-a4b-it": {
           "in_per_mtok": 0.25,
