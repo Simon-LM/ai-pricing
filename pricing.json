@@ -2,8 +2,8 @@
   "schema_version": 2,
   "providers": {
     "mistral": {
-      "checked_utc": "2026-12-21T04:10:47Z",
-      "updated": "2026-12-18",
+      "checked_utc": "2026-12-22T04:09:23Z",
+      "updated": "2026-12-22",
       "source": "https://docs.mistral.ai/models",
       "sources": [
         "https://docs.mistral.ai/models",
@@ -376,6 +376,13 @@
             "voxtral-mini-transcribe-latest"
           ]
         },
+        "voxtral mini transcribe 3.1": {
+          "per_audio_minute": 0.0035,
+          "display_name": "voxtral mini transcribe 3.1",
+          "api_ids": [
+            "voxtral-mini-transcribe-3-1"
+          ]
+        },
         "voxtral mini transcribe realtime": {
           "per_audio_minute": 0.006,
           "deprecated": true,
@@ -397,12 +404,26 @@
             "voxtral-mini-transcribe-realtime-latest"
           ]
         },
+        "voxtral mini transcribe realtime 3.1": {
+          "per_audio_minute": 0.008,
+          "display_name": "voxtral mini transcribe realtime 3.1",
+          "api_ids": [
+            "voxtral-mini-transcribe-realtime-3-1"
+          ]
+        },
         "voxtral mini tts 3": {
           "per_mchars": 13.0,
           "display_name": "voxtral mini tts 3",
           "api_ids": [
             "voxtral-mini-tts-3-0",
             "voxtral-mini-tts-3"
+          ]
+        },
+        "voxtral mini tts 3.1": {
+          "per_mchars": 13.0,
+          "display_name": "voxtral mini tts 3.1",
+          "api_ids": [
+            "voxtral-mini-tts-3-1"
           ]
         },
         "voxtral small": {
@@ -425,6 +446,13 @@
             "voxtral-small-transcribe-3-0",
             "voxtral-small-transcribe-3",
             "voxtral-small-transcribe-latest"
+          ]
+        },
+        "voxtral small transcribe 3.1": {
+          "per_audio_minute": 0.004,
+          "display_name": "voxtral small transcribe 3.1",
+          "api_ids": [
+            "voxtral-small-transcribe-3-1"
           ]
         },
         "voxtral tts": {
