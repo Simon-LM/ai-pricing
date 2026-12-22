@@ -124,16 +124,17 @@
     "discount)', which is a second pattern rather than one loosened rule.",
     "",
     "A per-minute rate carries the granularity it is billed at ('$0.09 per minute, billed",
-    "per second'), and the Live duplex standby rate carries Google's own note that it is",
-    "'coming soon; see Standby billing' -- a figure the page states and has not yet",
-    "switched on. Both are words after a figure, so both are listed here, and both figures",
-    "are published: the page states them, and the README says the standby one is announced."
+    "per second'), and the Live duplex standby rate carries Google's own note. The page",
+    "has written 'coming soon; see Standby billing' and now writes 'see Standby billing'.",
+    "Both forms are listed here so the same stated figure is read in either shape.",
+    "The availability marker is governed separately by the mapping's `coming_soon` flag."
   ],
   "prose_without_price": [
     "",
     ",",
     ", billed per second",
     "(coming soon; see Standby billing)",
+    "(see Standby billing)",
     "Implicit caching only (explicit caching is not supported)."
   ],
   "prose_without_price_patterns": [

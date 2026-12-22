@@ -412,6 +412,16 @@ class TestTheLiveDuplex(ScrapeTestCase):
         source", as in TestTheHTMLForm."""
         self.assertNotIn("does not name", self.notes_text)
 
+    def test_the_standby_clause_without_coming_soon_is_read(self) -> None:
+        """The live page shortened the clause; the mapping still reads the same rate."""
+        page = LIVE_DUPLEX.read_text(encoding="utf-8").replace(
+            "coming soon; see [Standby billing]", "see [Standby billing]")
+        code, _, stderr = self.run_scrape(page, now=SERVED_DUPLEX, mapping=self.mapping)
+        self.assertEqual(code, 0, stderr)
+        entry = self.published()["gemini-live-duplex-1"]
+        self.assertEqual(entry["per_standby_conversation_minute"], 0.02)
+        self.assertEqual(entry["coming_soon"], ["per_standby_conversation_minute"])
+
 
 class TestAMeterRowTheMappingMismatches(ScrapeTestCase):
     """The two ways a row pointed at a field by name can be wrong.
