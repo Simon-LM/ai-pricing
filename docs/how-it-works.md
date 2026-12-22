@@ -22,6 +22,16 @@ file, comparing, keeping withdrawn entries, writing the candidates. A scraper su
 only how to read its source. A run only ever rewrites its own block; every other block
 is carried through byte for byte, in the same order, so a diff shows only what moved.
 
+The daily steps shared by these workflows live in
+[`.github/actions/refresh-provider/action.yml`](../.github/actions/refresh-provider/action.yml),
+a composite action. Each `refresh-<key>.yml` keeps its own name, schedule, permissions,
+concurrency group and provider inputs -- scraper, test module, labels and source
+labels/URLs -- then calls that action. Provider exceptions stay in inputs instead of
+being duplicated as step code. Mistral alone passes its optional API key and enables
+the `unconfirmed` report; Hugging Face remains manual and outside this migration.
+A dry-run reads, tests and reports, but skips commits, pushes, issues and comments,
+including on failure paths.
+
 No scraper is given an API key **to read a price**. Every source a price comes from is
 public:
 

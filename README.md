@@ -91,6 +91,11 @@ provider added is published, one it withdrew is kept with its last price and mar
 publishes nothing and opens an issue instead. Every Monday, a report says which
 providers were checked.
 
+The daily steps shared by these workflows live in
+[`.github/actions/refresh-provider/action.yml`](.github/actions/refresh-provider/action.yml),
+while each workflow keeps its own schedule and provider inputs. A dry-run reads, tests
+and reports without commits, pushes, issues or comments, including on failure paths.
+
 How it works, and why it refuses rather than guesses:
 [docs/how-it-works.md](docs/how-it-works.md).
 
