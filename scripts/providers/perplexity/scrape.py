@@ -25,9 +25,10 @@ them against the tables and the prose a human reads on the same page. It holds m
 rates too, but not the same set: on 2026-11-20 it rated openai/gpt-6.1-terra, which the
 models page does not list, and it stopped lacking perplexity/glm-5.3-flash, which until
 then only the models page priced. So the models page is read for models, and the
-object's model rates only serve two purposes: its `orchestrator` section, for the model
+object's model rates only serve two purposes: its `orchestrator` section, for any model
 ids `mapping.json` names because nothing else in pricing.json states them, and the
-tests, as a cross-check.
+tests, as a cross-check. The list is empty on 2026-12-23, when the models page started
+listing the two former exceptions.
 
 The object states, in `_meta.units`, the unit of every section. Those are compared
 with the units `mapping.json` expects before a single figure is read: a section that

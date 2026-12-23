@@ -76,6 +76,15 @@ checked against that sentence. The third, `orchestrator`, is read only for the m
 tokens and `openai/gpt-5.3-codex` at $3.50 / $28.00, neither of which anything else in
 the file prices. Its other 45 models repeat figures already published.
 
+## Checked on 2026-12-23
+
+The models page now lists both former exceptions, at the same rates:
+`google/gemini-3.5-flash` at $1.50 / $9.00 per million tokens with cache read at $0.15,
+and `openai/gpt-5.3-codex` at $3.50 / $28.00 with cache read at $0.35.
+`orchestrator_models` is therefore empty and the scraper reads both from the models page.
+Run `51267790671` had failed because the mapping still named them, which the duplicate
+guard refuses.
+
 ## The keys
 
 Agent API models are keyed by the id a request names, `provider/model` (`xai/grok-4.7`,
@@ -99,12 +108,13 @@ is what Perplexity charges, to compare with `providers.xai`'s `grok-4.7`.
   model's tokens and the tools' calls, which are published.
 - **OpenAI's `flex` and `priority` service tiers**, which the models page names for the
   OpenAI models without pricing them.
-- **The Orchestrator API's rate card, except the ids `mapping.json` names.** The card
+- **The Orchestrator API's rate card, except any ids `mapping.json` names.** The card
   appeared on 2026-11-20 and prices 47 models; 45 of them repeat figures this file
   already carries under the maker's own name, so reading all of them would publish the
-  same prices twice. `orchestrator_models` names the exceptions the models page does
-  not list, read from the card and published as models Perplexity serves. A named model
-  the card no longer prices, or one the models page does list, fails the run.
+  same prices twice. `orchestrator_models` names any exceptions the models page does
+  not list. It is empty on 2026-12-23, when the models page started listing both former
+  exceptions. A named model the card no longer prices, or one the models page does list,
+  fails the run.
 - **The old Sonar API** (Sonar Pro, Sonar Reasoning Pro, Sonar Deep Research, with
   their per-request fees). The calculator still has code for a `sonar` section, but on
   2026-11-10 the rates had none. A section the rates carry and nothing here reads is

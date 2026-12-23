@@ -1,6 +1,7 @@
 """Tests for scripts/providers/perplexity/scrape.py.
 
-Two fixtures, both as served on 2026-11-20 and trimmed to what these tests read:
+Two fixtures, trimmed to what these tests read; the models fixture gains two rows on
+2026-12-23:
 
 - `pricing_ok.html`, the pricing page: its ten tables, which a human reads, and the
   Mintlify template that carries the compiled page, whose calculator rates the scraper
@@ -175,7 +176,7 @@ class TestJsObject(unittest.TestCase):
 
 
 class TestModels(ScrapeTestCase):
-    """The models page, as it read on 2026-11-20."""
+    """The models page, with the two former Orchestrator exceptions added on 2026-12-23."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -190,8 +191,7 @@ class TestModels(ScrapeTestCase):
         self.assertNotIn("long_context_threshold", sonar)
 
     def test_thirty_five_models(self) -> None:
-        """The 29 the models page lists, the 4 it dropped, kept as absent, and the 2
-        the Orchestrator's own rate card prices and nothing else in the file did."""
+        """The 31 the models page lists and the 4 it dropped, kept as absent."""
         self.assertEqual(len([k for k in self.models if "/" in k]), 35)
 
     def test_a_threshold_written_below_and_from(self) -> None:
@@ -250,9 +250,9 @@ class TestAgainstTheCalculator(ScrapeTestCase):
         # lists and so cannot be checked here. The page has also dropped four models the
         # calculator still rates, whose last figures are kept as absent.
         self.assertEqual(set(calculator) - published, {"openai/gpt-6.1-terra"})
-        # Two more are published without the calculator rating them: the models its
-        # `orchestrator` section prices and the models page never lists, read since
-        # 2026-11-20 because mapping.json names them.
+        # The two former Orchestrator exceptions are also absent from agent.models.
+        # Since 2026-12-23 the models page lists them, so they remain published without
+        # reading the Orchestrator card.
         self.assertEqual(published - set(calculator),
                          {"anthropic/claude-fable-5", "anthropic/claude-fable-5-1",
                           "anthropic/claude-opus-5", "anthropic/claude-sonnet-5",
@@ -307,26 +307,26 @@ class TestProducts(ScrapeTestCase):
 
 
 class TestTheOrchestrator(ScrapeTestCase):
-    """Its rate card is read only for the ids mapping.json names.
+    """Its rate card is read only for ids mapping.json names; that list is now empty.
 
-    The rest of the card repeats figures the file already carries under the maker's own
-    name (45 of its 47 models on 2026-11-20), so reading all of it would publish the
-    same prices twice.
+    The two former exceptions moved to the models page on 2026-12-23. The guard tests
+    below still refuse a mapping that would publish a model twice.
     """
 
-    def test_the_named_models_are_published_with_the_card_figures(self) -> None:
+    def test_the_former_exceptions_are_published_from_the_models_page(self) -> None:
         code, _, stderr = self.run_scrape()
         self.assertEqual(code, 0, stderr)
         models = self.published()
-        rates = scrape.js_object(scrape.page_source(self.pricing_page))
-        card = {m["id"]: m for m in rates["orchestrator"]["models"]}
-        self.assertEqual(MAPPING["orchestrator_models"], ["google/gemini-3.5-flash", "openai/gpt-5.3-codex"])
-        for model_id in MAPPING["orchestrator_models"]:
+        self.assertEqual(MAPPING["orchestrator_models"], [])
+        expected = {
+            "google/gemini-3.5-flash": (1.5, 9.0, 0.15),
+            "openai/gpt-5.3-codex": (3.5, 28.0, 0.35),
+        }
+        for model_id, (input_rate, output_rate, cache_rate) in expected.items():
             with self.subTest(model=model_id):
-                row = card[model_id]
                 self.assertEqual(models[model_id], {
-                    "in_per_mtok": float(row["input"]), "out_per_mtok": float(row["output"]),
-                    "cache_read_per_mtok": float(row["cache"]), "display_name": model_id})
+                    "in_per_mtok": input_rate, "out_per_mtok": output_rate,
+                    "cache_read_per_mtok": cache_rate, "display_name": model_id})
 
     def test_a_named_model_the_models_page_lists_is_refused(self) -> None:
         """The models page already prices it: naming it here would publish it twice."""
