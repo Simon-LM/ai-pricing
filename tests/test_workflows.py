@@ -268,6 +268,27 @@ class TestDryRunHasNoSideEffects(unittest.TestCase):
         self.assertIn("EXISTING=\"$(gh issue list", text[else_at:])
 
 
+class TestScheduledRunsPublish(unittest.TestCase):
+    """Scheduled runs have no dispatch input and must still publish."""
+
+    def test_only_an_explicit_dry_run_suppresses_publication(self) -> None:
+        text = REFRESH_ACTION.read_text(encoding="utf-8")
+        self.assertNotIn("inputs.dry_run == 'false'", text)
+        for step in ("Commit the figures", "Report inventory changes", "Report unconfirmed figures"):
+            with self.subTest(step=step):
+                start = text.index(f"- name: {step}")
+                condition = text.index("if:", start)
+                self.assertIn("inputs.dry_run != 'true'", text[condition:text.index("\n", condition)])
+
+    def test_dry_run_truth_table(self) -> None:
+        def publication_allowed(value: str) -> bool:
+            return value != "true"
+
+        self.assertFalse(publication_allowed("true"))
+        self.assertTrue(publication_allowed("false"))
+        self.assertTrue(publication_allowed(""))
+
+
 class TestTheCandidateIsTestedBeforeItIsPublished(unittest.TestCase):
     """The file a refresh commits is not the file its tests read. Asking the question
     of the candidate too is what stops a block that fails its own tests from being

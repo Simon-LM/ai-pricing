@@ -256,7 +256,7 @@ runs:
       # dated, with the figures in the diff.
       # ---------------------------------------------------------------------------
       - name: Commit the figures
-        if: ${{ inputs.dry_run == 'false' }}
+        if: ${{ inputs.dry_run != 'true' }}
         env:
           # A refused push opens an issue: the token to call gh with, and the run to
           # point the reader at.
@@ -346,7 +346,7 @@ runs:
       # a row the mapping has not been taught to read, which is a decision still waiting.
       # ---------------------------------------------------------------------------
       - name: Report inventory changes
-        if: ${{ inputs.dry_run == 'false' }}
+        if: ${{ inputs.dry_run != 'true' }}
         env:
           GH_TOKEN: ${{ inputs.github-token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -406,7 +406,7 @@ runs:
               --body-file /tmp/notes-body.md
           fi
       - name: Report unconfirmed figures
-        if: ${{ inputs.report-unconfirmed == 'true' && inputs.dry_run == 'false' && steps.scrape.outcome == 'success' }}
+        if: ${{ inputs.report-unconfirmed == 'true' && inputs.dry_run != 'true' && steps.scrape.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ inputs.github-token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
