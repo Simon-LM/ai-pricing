@@ -2594,8 +2594,8 @@
       }
     },
     "perplexity": {
-      "checked_utc": "2026-12-22T06:38:38Z",
-      "updated": "2026-12-22",
+      "checked_utc": "2026-12-28T13:25:11Z",
+      "updated": "2026-12-28",
       "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
       "sources": [
         "https://docs.perplexity.ai/docs/getting-started/pricing",
@@ -2623,6 +2623,12 @@
           "cache_read_per_mtok": 0.2,
           "display_name": "anthropic/claude-fable-5-2"
         },
+        "anthropic/claude-haiku-4-5": {
+          "in_per_mtok": 1.0,
+          "out_per_mtok": 5.0,
+          "cache_read_per_mtok": 0.1,
+          "display_name": "anthropic/claude-haiku-4-5"
+        },
         "anthropic/claude-haiku-5-5": {
           "in_per_mtok": 0.1,
           "out_per_mtok": 0.5,
@@ -2633,12 +2639,35 @@
           "long_context_threshold": 100001,
           "display_name": "anthropic/claude-haiku-5-5"
         },
+        "anthropic/claude-opus-4-5": {
+          "in_per_mtok": 5.0,
+          "out_per_mtok": 25.0,
+          "cache_read_per_mtok": 0.5,
+          "display_name": "anthropic/claude-opus-4-5"
+        },
+        "anthropic/claude-opus-4-6": {
+          "in_per_mtok": 5.0,
+          "out_per_mtok": 25.0,
+          "cache_read_per_mtok": 0.5,
+          "display_name": "anthropic/claude-opus-4-6"
+        },
+        "anthropic/claude-opus-4-7": {
+          "in_per_mtok": 5.0,
+          "out_per_mtok": 25.0,
+          "cache_read_per_mtok": 0.5,
+          "display_name": "anthropic/claude-opus-4-7"
+        },
+        "anthropic/claude-opus-4-8": {
+          "in_per_mtok": 5.0,
+          "out_per_mtok": 25.0,
+          "cache_read_per_mtok": 0.5,
+          "display_name": "anthropic/claude-opus-4-8"
+        },
         "anthropic/claude-opus-5": {
           "in_per_mtok": 5.0,
           "out_per_mtok": 25.0,
           "cache_read_per_mtok": 0.5,
-          "display_name": "anthropic/claude-opus-5",
-          "absent_since": "2026-11-12"
+          "display_name": "anthropic/claude-opus-5"
         },
         "anthropic/claude-opus-5-5": {
           "in_per_mtok": 4.0,
@@ -2652,12 +2681,23 @@
           "cache_read_per_mtok": 0.2,
           "display_name": "anthropic/claude-opus-5-6"
         },
+        "anthropic/claude-sonnet-4-5": {
+          "in_per_mtok": 3.0,
+          "out_per_mtok": 15.0,
+          "cache_read_per_mtok": 0.3,
+          "display_name": "anthropic/claude-sonnet-4-5"
+        },
+        "anthropic/claude-sonnet-4-6": {
+          "in_per_mtok": 3.0,
+          "out_per_mtok": 15.0,
+          "cache_read_per_mtok": 0.3,
+          "display_name": "anthropic/claude-sonnet-4-6"
+        },
         "anthropic/claude-sonnet-5": {
           "in_per_mtok": 2.0,
           "out_per_mtok": 10.0,
           "cache_read_per_mtok": 0.2,
-          "display_name": "anthropic/claude-sonnet-5",
-          "absent_since": "2026-11-12"
+          "display_name": "anthropic/claude-sonnet-5"
         },
         "anthropic/claude-sonnet-5-5": {
           "in_per_mtok": 2.0,
@@ -2686,11 +2726,39 @@
           "display_name": "finance_search",
           "kind": "product"
         },
+        "google/gemini-3-flash-preview": {
+          "in_per_mtok": 0.5,
+          "out_per_mtok": 3.0,
+          "cache_read_per_mtok": 0.05,
+          "display_name": "google/gemini-3-flash-preview"
+        },
+        "google/gemini-3.1-flash-lite": {
+          "in_per_mtok": 0.25,
+          "out_per_mtok": 1.5,
+          "cache_read_per_mtok": 0.025,
+          "display_name": "google/gemini-3.1-flash-lite"
+        },
+        "google/gemini-3.1-pro-preview": {
+          "in_per_mtok": 2.0,
+          "out_per_mtok": 12.0,
+          "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 4.0,
+          "out_per_mtok_long_context": 18.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200001,
+          "display_name": "google/gemini-3.1-pro-preview"
+        },
         "google/gemini-3.5-flash": {
           "in_per_mtok": 1.5,
           "out_per_mtok": 9.0,
           "cache_read_per_mtok": 0.15,
           "display_name": "google/gemini-3.5-flash"
+        },
+        "google/gemini-3.5-flash-lite": {
+          "in_per_mtok": 0.3,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.03,
+          "display_name": "google/gemini-3.5-flash-lite"
         },
         "google/gemini-3.6-flash": {
           "in_per_mtok": 1.5,
@@ -2755,11 +2823,45 @@
           "display_name": "Monitor API",
           "kind": "product"
         },
+        "openai/gpt-5.1": {
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 10.0,
+          "cache_read_per_mtok": 0.125,
+          "display_name": "openai/gpt-5.1"
+        },
+        "openai/gpt-5.2": {
+          "in_per_mtok": 1.75,
+          "out_per_mtok": 14.0,
+          "cache_read_per_mtok": 0.175,
+          "display_name": "openai/gpt-5.2"
+        },
         "openai/gpt-5.3-codex": {
           "in_per_mtok": 3.5,
           "out_per_mtok": 28.0,
           "cache_read_per_mtok": 0.35,
           "display_name": "openai/gpt-5.3-codex"
+        },
+        "openai/gpt-5.4": {
+          "in_per_mtok": 2.5,
+          "out_per_mtok": 15.0,
+          "cache_read_per_mtok": 0.25,
+          "in_per_mtok_long_context": 5.0,
+          "out_per_mtok_long_context": 22.5,
+          "cache_read_per_mtok_long_context": 0.5,
+          "long_context_threshold": 272001,
+          "display_name": "openai/gpt-5.4"
+        },
+        "openai/gpt-5.4-mini": {
+          "in_per_mtok": 0.75,
+          "out_per_mtok": 4.5,
+          "cache_read_per_mtok": 0.075,
+          "display_name": "openai/gpt-5.4-mini"
+        },
+        "openai/gpt-5.4-nano": {
+          "in_per_mtok": 0.2,
+          "out_per_mtok": 1.25,
+          "cache_read_per_mtok": 0.02,
+          "display_name": "openai/gpt-5.4-nano"
         },
         "openai/gpt-5.5": {
           "in_per_mtok": 5.0,
@@ -2993,6 +3095,36 @@
           "per_1k_calls": 1.0,
           "display_name": "web_search (Fast Search)",
           "kind": "product"
+        },
+        "xai/grok-4.20-non-reasoning": {
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 2.5,
+          "out_per_mtok_long_context": 5.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200000,
+          "display_name": "xai/grok-4.20-non-reasoning"
+        },
+        "xai/grok-4.20-reasoning": {
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 2.5,
+          "out_per_mtok_long_context": 5.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200000,
+          "display_name": "xai/grok-4.20-reasoning"
+        },
+        "xai/grok-4.3": {
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 2.5,
+          "out_per_mtok_long_context": 5.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200000,
+          "display_name": "xai/grok-4.3"
         },
         "xai/grok-4.5": {
           "in_per_mtok": 2.0,
