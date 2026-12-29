@@ -2594,8 +2594,8 @@
       }
     },
     "perplexity": {
-      "checked_utc": "2026-12-28T13:25:11Z",
-      "updated": "2026-12-28",
+      "checked_utc": "2026-12-29T06:39:31Z",
+      "updated": "2026-12-29",
       "source": "https://docs.perplexity.ai/docs/getting-started/pricing",
       "sources": [
         "https://docs.perplexity.ai/docs/getting-started/pricing",
@@ -3032,7 +3032,8 @@
         },
         "pplx-decider-flash-v1.2": {
           "in_per_mtok": 0.01,
-          "display_name": "pplx-decider-flash-v1.2"
+          "display_name": "pplx-decider-flash-v1.2",
+          "absent_since": "2026-12-29"
         },
         "pplx-decider-flash-v1.3": {
           "in_per_mtok": 0.01,
