@@ -647,8 +647,8 @@
       }
     },
     "edenai": {
-      "checked_utc": "2026-12-29T06:01:45Z",
-      "updated": "2026-12-29",
+      "checked_utc": "2026-12-30T06:01:41Z",
+      "updated": "2026-12-30",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
       "models": {
@@ -1494,6 +1494,12 @@
           "out_per_mtok": 1.33,
           "display_name": "qwen3.6-35b-a3b"
         },
+        "perplexityai/perplexity/glm-5.3-flash": {
+          "in_per_mtok": 0.25,
+          "out_per_mtok": 2.5,
+          "cache_read_per_mtok": 0.0625,
+          "display_name": "perplexity/glm-5.3-flash"
+        },
         "perplexityai/sonar": {
           "in_per_mtok": 0.25,
           "out_per_mtok": 2.5,
@@ -1519,9 +1525,9 @@
           "display_name": "sonar-reasoning-pro"
         },
         "scaleway/deepseek-v4-flash-0731": {
-          "in_per_mtok": 0.4270798521876632,
-          "out_per_mtok": 0.8541597043753264,
-          "cache_read_per_mtok": 0.08541597043753263,
+          "in_per_mtok": 0.4264801526798946,
+          "out_per_mtok": 0.8529603053597892,
+          "cache_read_per_mtok": 0.08529603053597892,
           "display_name": "deepseek-v4-flash-0731"
         },
         "scaleway/deepseek-v4.1-flash": {
@@ -1537,90 +1543,96 @@
           "display_name": "deepseek-v4.1-flash-1017"
         },
         "scaleway/deepseek-v4.1-flash-1214": {
-          "in_per_mtok": 0.6406197782814947,
-          "out_per_mtok": 1.921859334844484,
-          "cache_read_per_mtok": 0.12812395565629897,
+          "in_per_mtok": 0.6397202290198418,
+          "out_per_mtok": 1.9191606870595257,
+          "cache_read_per_mtok": 0.1279440458039684,
           "display_name": "deepseek-v4.1-flash-1214"
         },
         "scaleway/devstral-2-123b-instruct-2512": {
           "in_per_mtok": 0.4593999547491045,
           "out_per_mtok": 2.296999773745522,
-          "display_name": "devstral-2-123b-instruct-2512"
+          "display_name": "devstral-2-123b-instruct-2512",
+          "absent_since": "2026-12-30"
         },
         "scaleway/gemma-3-27b-it": {
           "in_per_mtok": 0.28712497171819024,
           "out_per_mtok": 0.5742499434363805,
-          "display_name": "gemma-3-27b-it"
+          "display_name": "gemma-3-27b-it",
+          "absent_since": "2026-12-30"
         },
         "scaleway/gemma-4-26b-a4b-it": {
-          "in_per_mtok": 0.2669249076172895,
-          "out_per_mtok": 0.5338498152345789,
+          "in_per_mtok": 0.26655009542493413,
+          "out_per_mtok": 0.5331001908498683,
           "display_name": "gemma-4-26b-a4b-it"
         },
         "scaleway/glm-5.2": {
           "in_per_mtok": 1.9893591390053649,
           "out_per_mtok": 6.078597369183059,
-          "display_name": "glm-5.2"
+          "display_name": "glm-5.2",
+          "absent_since": "2026-12-30"
         },
         "scaleway/glm-5.3": {
-          "in_per_mtok": 1.921859334844484,
-          "out_per_mtok": 5.872347967580369,
+          "in_per_mtok": 1.9191606870595257,
+          "out_per_mtok": 5.864102099348551,
           "display_name": "glm-5.3"
         },
         "scaleway/gpt-oss-120b": {
-          "in_per_mtok": 0.16015494457037366,
-          "out_per_mtok": 0.6406197782814947,
+          "in_per_mtok": 0.15993005725496046,
+          "out_per_mtok": 0.6397202290198418,
           "display_name": "gpt-oss-120b"
         },
         "scaleway/holo2-30b-a3b": {
           "in_per_mtok": 0.34604989808830505,
           "out_per_mtok": 0.8074497622060451,
-          "display_name": "holo2-30b-a3b"
+          "display_name": "holo2-30b-a3b",
+          "absent_since": "2026-12-30"
         },
         "scaleway/llama-3.3-70b-instruct": {
-          "in_per_mtok": 0.960929667422242,
-          "out_per_mtok": 0.960929667422242,
+          "in_per_mtok": 0.9595803435297628,
+          "out_per_mtok": 0.9595803435297628,
           "display_name": "llama-3.3-70b-instruct"
         },
         "scaleway/mistral-medium-3.5-128b": {
-          "in_per_mtok": 1.601549445703737,
-          "out_per_mtok": 8.007747228518683,
+          "in_per_mtok": 1.5993005725496048,
+          "out_per_mtok": 7.996502862748023,
           "display_name": "mistral-medium-3.5-128b"
         },
         "scaleway/mistral-small-3.2-24b-instruct-2506": {
-          "in_per_mtok": 0.16015494457037366,
-          "out_per_mtok": 0.37369487066420526,
+          "in_per_mtok": 0.15993005725496046,
+          "out_per_mtok": 0.37317013359490775,
           "display_name": "mistral-small-3.2-24b-instruct-2506"
         },
         "scaleway/pixtral-12b-2409": {
           "in_per_mtok": 0.224499898413796,
           "out_per_mtok": 0.224499898413796,
-          "display_name": "pixtral-12b-2409"
+          "display_name": "pixtral-12b-2409",
+          "absent_since": "2026-12-30"
         },
         "scaleway/qwen3-235b-a22b-instruct-2507": {
-          "in_per_mtok": 0.8007747228518685,
-          "out_per_mtok": 2.402324168555605,
+          "in_per_mtok": 0.7996502862748024,
+          "out_per_mtok": 2.3989508588244064,
           "display_name": "qwen3-235b-a22b-instruct-2507"
         },
         "scaleway/qwen3-coder-30b-a3b-instruct": {
           "in_per_mtok": 0.224499898413796,
           "out_per_mtok": 0.897999593655184,
-          "display_name": "qwen3-coder-30b-a3b-instruct"
+          "display_name": "qwen3-coder-30b-a3b-instruct",
+          "absent_since": "2026-12-30"
         },
         "scaleway/qwen3.5-397b-a17b": {
-          "in_per_mtok": 0.6406197782814947,
-          "out_per_mtok": 3.843718669688968,
+          "in_per_mtok": 0.6397202290198418,
+          "out_per_mtok": 3.838321374119051,
           "display_name": "qwen3.5-397b-a17b"
         },
         "scaleway/qwen3.6-35b-a3b": {
-          "in_per_mtok": 0.2669249076172895,
-          "out_per_mtok": 1.601549445703737,
+          "in_per_mtok": 0.26655009542493413,
+          "out_per_mtok": 1.5993005725496048,
           "display_name": "qwen3.6-35b-a3b"
         },
         "scaleway/qwen3.8-27b": {
-          "in_per_mtok": 0.6406197782814947,
-          "out_per_mtok": 3.5234087805482215,
-          "cache_read_per_mtok": 0.12812395565629897,
+          "in_per_mtok": 0.6397202290198418,
+          "out_per_mtok": 3.518461259609131,
+          "cache_read_per_mtok": 0.1279440458039684,
           "display_name": "qwen3.8-27b"
         },
         "scaleway/voxtral-small-24b-2507": {
