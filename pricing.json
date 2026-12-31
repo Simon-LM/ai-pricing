@@ -647,20 +647,22 @@
       }
     },
     "edenai": {
-      "checked_utc": "2026-12-30T06:01:41Z",
-      "updated": "2026-12-30",
+      "checked_utc": "2026-12-31T06:01:27Z",
+      "updated": "2026-12-31",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
       "models": {
         "mistral/codestral-2405": {
           "in_per_mtok": 1.0,
           "out_per_mtok": 3.0,
-          "display_name": "codestral-2405"
+          "display_name": "codestral-2405",
+          "absent_since": "2026-12-31"
         },
         "mistral/codestral-2405@eu": {
           "in_per_mtok": 1.1,
           "out_per_mtok": 3.3,
-          "display_name": "codestral-2405"
+          "display_name": "codestral-2405",
+          "absent_since": "2026-12-31"
         },
         "mistral/codestral-2508": {
           "in_per_mtok": 0.3,
@@ -702,43 +704,51 @@
           "in_per_mtok": 0.4,
           "out_per_mtok": 2.0,
           "cache_read_per_mtok": 0.04,
-          "display_name": "devstral-2512"
+          "display_name": "devstral-2512",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-2512@eu": {
           "in_per_mtok": 0.44,
           "out_per_mtok": 2.2,
           "cache_read_per_mtok": 0.044,
-          "display_name": "devstral-2512"
+          "display_name": "devstral-2512",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-latest": {
           "in_per_mtok": 0.4,
           "out_per_mtok": 2.0,
-          "display_name": "devstral-latest"
+          "display_name": "devstral-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-latest@eu": {
           "in_per_mtok": 0.44,
           "out_per_mtok": 2.2,
-          "display_name": "devstral-latest"
+          "display_name": "devstral-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-medium-latest": {
           "in_per_mtok": 0.4,
           "out_per_mtok": 2.0,
-          "display_name": "devstral-medium-latest"
+          "display_name": "devstral-medium-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-medium-latest@eu": {
           "in_per_mtok": 0.44,
           "out_per_mtok": 2.2,
-          "display_name": "devstral-medium-latest"
+          "display_name": "devstral-medium-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-small-latest": {
           "in_per_mtok": 0.1,
           "out_per_mtok": 0.3,
-          "display_name": "devstral-small-latest"
+          "display_name": "devstral-small-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/devstral-small-latest@eu": {
           "in_per_mtok": 0.11,
           "out_per_mtok": 0.33,
-          "display_name": "devstral-small-latest"
+          "display_name": "devstral-small-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/glm-5-2": {
           "in_per_mtok": 1.4,
@@ -769,12 +779,14 @@
         "mistral/labs-devstral-small-2512": {
           "in_per_mtok": 0.1,
           "out_per_mtok": 0.3,
-          "display_name": "labs-devstral-small-2512"
+          "display_name": "labs-devstral-small-2512",
+          "absent_since": "2026-12-31"
         },
         "mistral/labs-devstral-small-2512@eu": {
           "in_per_mtok": 0.11,
           "out_per_mtok": 0.33,
-          "display_name": "labs-devstral-small-2512"
+          "display_name": "labs-devstral-small-2512",
+          "absent_since": "2026-12-31"
         },
         "mistral/magistral-medium-2509": {
           "in_per_mtok": 2.0,
@@ -929,12 +941,14 @@
         "mistral/mistral-code-agent-latest": {
           "in_per_mtok": 0.4,
           "out_per_mtok": 2.0,
-          "display_name": "mistral-code-agent-latest"
+          "display_name": "mistral-code-agent-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-code-agent-latest@eu": {
           "in_per_mtok": 0.44,
           "out_per_mtok": 2.2,
-          "display_name": "mistral-code-agent-latest"
+          "display_name": "mistral-code-agent-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-code-fim-latest": {
           "in_per_mtok": 0.3,
@@ -963,24 +977,28 @@
         "mistral/mistral-large-2402": {
           "in_per_mtok": 4.0,
           "out_per_mtok": 12.0,
-          "display_name": "mistral-large-2402"
+          "display_name": "mistral-large-2402",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-2402@eu": {
           "in_per_mtok": 4.4,
           "out_per_mtok": 13.2,
-          "display_name": "mistral-large-2402"
+          "display_name": "mistral-large-2402",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-2407": {
           "in_per_mtok": 2.0,
           "out_per_mtok": 6.0,
           "cache_read_per_mtok": 0.2,
-          "display_name": "mistral-large-2407"
+          "display_name": "mistral-large-2407",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-2407@eu": {
           "in_per_mtok": 2.2,
           "out_per_mtok": 6.6,
           "cache_read_per_mtok": 0.22,
-          "display_name": "mistral-large-2407"
+          "display_name": "mistral-large-2407",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-2512": {
           "in_per_mtok": 0.5,
@@ -998,7 +1016,8 @@
           "in_per_mtok": 0.68,
           "out_per_mtok": 2.09,
           "cache_read_per_mtok": 0.07,
-          "display_name": "mistral-large-4"
+          "display_name": "mistral-large-4",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-4-0": {
           "in_per_mtok": 0.7,
@@ -1016,7 +1035,8 @@
           "in_per_mtok": 0.748,
           "out_per_mtok": 2.299,
           "cache_read_per_mtok": 0.077,
-          "display_name": "mistral-large-4"
+          "display_name": "mistral-large-4",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-large-latest": {
           "in_per_mtok": 0.7,
@@ -1039,12 +1059,14 @@
         "mistral/mistral-medium-2312": {
           "in_per_mtok": 2.7,
           "out_per_mtok": 8.1,
-          "display_name": "mistral-medium-2312"
+          "display_name": "mistral-medium-2312",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-medium-2312@eu": {
           "in_per_mtok": 2.97,
           "out_per_mtok": 8.91,
-          "display_name": "mistral-medium-2312"
+          "display_name": "mistral-medium-2312",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-medium-2505": {
           "in_per_mtok": 0.4,
@@ -1139,7 +1161,8 @@
         "mistral/mistral-small": {
           "in_per_mtok": 0.1,
           "out_per_mtok": 0.3,
-          "display_name": "mistral-small"
+          "display_name": "mistral-small",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-small-2603": {
           "in_per_mtok": 0.15,
@@ -1168,27 +1191,32 @@
         "mistral/mistral-small@eu": {
           "in_per_mtok": 0.11,
           "out_per_mtok": 0.33,
-          "display_name": "mistral-small"
+          "display_name": "mistral-small",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-tiny": {
           "in_per_mtok": 0.25,
           "out_per_mtok": 0.25,
-          "display_name": "mistral-tiny"
+          "display_name": "mistral-tiny",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-tiny-latest": {
           "in_per_mtok": 0.25,
           "out_per_mtok": 0.25,
-          "display_name": "mistral-tiny-latest"
+          "display_name": "mistral-tiny-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-tiny-latest@eu": {
           "in_per_mtok": 0.275,
           "out_per_mtok": 0.275,
-          "display_name": "mistral-tiny-latest"
+          "display_name": "mistral-tiny-latest",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-tiny@eu": {
           "in_per_mtok": 0.275,
           "out_per_mtok": 0.275,
-          "display_name": "mistral-tiny"
+          "display_name": "mistral-tiny",
+          "absent_since": "2026-12-31"
         },
         "mistral/mistral-vibe-cli-fast": {
           "in_per_mtok": 0.15,
@@ -1229,62 +1257,74 @@
         "mistral/open-mistral-7b": {
           "in_per_mtok": 0.25,
           "out_per_mtok": 0.25,
-          "display_name": "open-mistral-7b"
+          "display_name": "open-mistral-7b",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mistral-7b@eu": {
           "in_per_mtok": 0.275,
           "out_per_mtok": 0.275,
-          "display_name": "open-mistral-7b"
+          "display_name": "open-mistral-7b",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mistral-nemo": {
           "in_per_mtok": 0.3,
           "out_per_mtok": 0.3,
-          "display_name": "open-mistral-nemo"
+          "display_name": "open-mistral-nemo",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mistral-nemo-2407": {
           "in_per_mtok": 0.3,
           "out_per_mtok": 0.3,
-          "display_name": "open-mistral-nemo-2407"
+          "display_name": "open-mistral-nemo-2407",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mistral-nemo-2407@eu": {
           "in_per_mtok": 0.33,
           "out_per_mtok": 0.33,
-          "display_name": "open-mistral-nemo-2407"
+          "display_name": "open-mistral-nemo-2407",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mistral-nemo@eu": {
           "in_per_mtok": 0.33,
           "out_per_mtok": 0.33,
-          "display_name": "open-mistral-nemo"
+          "display_name": "open-mistral-nemo",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mixtral-8x22b": {
           "in_per_mtok": 2.0,
           "out_per_mtok": 6.0,
-          "display_name": "open-mixtral-8x22b"
+          "display_name": "open-mixtral-8x22b",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mixtral-8x22b@eu": {
           "in_per_mtok": 2.2,
           "out_per_mtok": 6.6,
-          "display_name": "open-mixtral-8x22b"
+          "display_name": "open-mixtral-8x22b",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mixtral-8x7b": {
           "in_per_mtok": 0.7,
           "out_per_mtok": 0.7,
-          "display_name": "open-mixtral-8x7b"
+          "display_name": "open-mixtral-8x7b",
+          "absent_since": "2026-12-31"
         },
         "mistral/open-mixtral-8x7b@eu": {
           "in_per_mtok": 0.77,
           "out_per_mtok": 0.77,
-          "display_name": "open-mixtral-8x7b"
+          "display_name": "open-mixtral-8x7b",
+          "absent_since": "2026-12-31"
         },
         "mistral/pixtral-12b-2409": {
           "in_per_mtok": 0.15,
           "out_per_mtok": 0.15,
-          "display_name": "pixtral-12b-2409"
+          "display_name": "pixtral-12b-2409",
+          "absent_since": "2026-12-31"
         },
         "mistral/pixtral-12b-2409@eu": {
           "in_per_mtok": 0.165,
           "out_per_mtok": 0.165,
-          "display_name": "pixtral-12b-2409"
+          "display_name": "pixtral-12b-2409",
+          "absent_since": "2026-12-31"
         },
         "mistral/voxtral-small-2507": {
           "in_per_mtok": 0.1,
@@ -1540,7 +1580,8 @@
           "in_per_mtok": 0.6422401335859477,
           "out_per_mtok": 1.9267204007578433,
           "cache_read_per_mtok": 0.12844802671718958,
-          "display_name": "deepseek-v4.1-flash-1017"
+          "display_name": "deepseek-v4.1-flash-1017",
+          "absent_since": "2026-12-31"
         },
         "scaleway/deepseek-v4.1-flash-1214": {
           "in_per_mtok": 0.6397202290198418,
@@ -1645,60 +1686,70 @@
           "in_per_mtok": 3.0,
           "out_per_mtok": 15.0,
           "cache_read_per_mtok": 0.75,
-          "display_name": "grok-3"
+          "display_name": "grok-3",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-beta": {
           "in_per_mtok": 3.0,
           "out_per_mtok": 15.0,
           "cache_read_per_mtok": 0.75,
-          "display_name": "grok-3-beta"
+          "display_name": "grok-3-beta",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-fast-beta": {
           "in_per_mtok": 5.0,
           "out_per_mtok": 25.0,
           "cache_read_per_mtok": 1.25,
-          "display_name": "grok-3-fast-beta"
+          "display_name": "grok-3-fast-beta",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-fast-latest": {
           "in_per_mtok": 5.0,
           "out_per_mtok": 25.0,
           "cache_read_per_mtok": 1.25,
-          "display_name": "grok-3-fast-latest"
+          "display_name": "grok-3-fast-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-latest": {
           "in_per_mtok": 3.0,
           "out_per_mtok": 15.0,
           "cache_read_per_mtok": 0.75,
-          "display_name": "grok-3-latest"
+          "display_name": "grok-3-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-mini-fast": {
           "in_per_mtok": 0.6,
           "out_per_mtok": 4.0,
           "cache_read_per_mtok": 0.15,
-          "display_name": "grok-3-mini-fast"
+          "display_name": "grok-3-mini-fast",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-mini-fast-beta": {
           "in_per_mtok": 0.6,
           "out_per_mtok": 4.0,
           "cache_read_per_mtok": 0.15,
-          "display_name": "grok-3-mini-fast-beta"
+          "display_name": "grok-3-mini-fast-beta",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-mini-fast-latest": {
           "in_per_mtok": 0.6,
           "out_per_mtok": 4.0,
           "cache_read_per_mtok": 0.15,
-          "display_name": "grok-3-mini-fast-latest"
+          "display_name": "grok-3-mini-fast-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-3-mini-latest": {
           "in_per_mtok": 0.3,
           "out_per_mtok": 0.5,
           "cache_read_per_mtok": 0.075,
-          "display_name": "grok-3-mini-latest"
+          "display_name": "grok-3-mini-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4": {
           "in_per_mtok": 3.0,
           "out_per_mtok": 15.0,
-          "display_name": "grok-4"
+          "display_name": "grok-4",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-0709": {
           "in_per_mtok": 3.0,
@@ -1706,7 +1757,8 @@
           "in_per_mtok_long_context": 6.0,
           "out_per_mtok_long_context": 30.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-0709"
+          "display_name": "grok-4-0709",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-1-fast": {
           "in_per_mtok": 0.2,
@@ -1715,7 +1767,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-1-fast"
+          "display_name": "grok-4-1-fast",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-1-fast-non-reasoning": {
           "in_per_mtok": 0.2,
@@ -1724,7 +1777,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-1-fast-non-reasoning"
+          "display_name": "grok-4-1-fast-non-reasoning",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-1-fast-non-reasoning-latest": {
           "in_per_mtok": 0.2,
@@ -1733,7 +1787,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-1-fast-non-reasoning-latest"
+          "display_name": "grok-4-1-fast-non-reasoning-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-1-fast-reasoning": {
           "in_per_mtok": 0.2,
@@ -1742,7 +1797,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-1-fast-reasoning"
+          "display_name": "grok-4-1-fast-reasoning",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-1-fast-reasoning-latest": {
           "in_per_mtok": 0.2,
@@ -1751,13 +1807,15 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-1-fast-reasoning-latest"
+          "display_name": "grok-4-1-fast-reasoning-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-fast": {
           "in_per_mtok": 0.2,
           "out_per_mtok": 0.5,
           "cache_read_per_mtok": 0.05,
-          "display_name": "grok-4-fast"
+          "display_name": "grok-4-fast",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-fast-non-reasoning": {
           "in_per_mtok": 0.2,
@@ -1766,7 +1824,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-fast-non-reasoning"
+          "display_name": "grok-4-fast-non-reasoning",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-fast-reasoning": {
           "in_per_mtok": 0.2,
@@ -1775,7 +1834,8 @@
           "in_per_mtok_long_context": 0.4,
           "out_per_mtok_long_context": 1.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-fast-reasoning"
+          "display_name": "grok-4-fast-reasoning",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4-latest": {
           "in_per_mtok": 3.0,
@@ -1783,7 +1843,8 @@
           "in_per_mtok_long_context": 6.0,
           "out_per_mtok_long_context": 30.0,
           "long_context_threshold": 128000,
-          "display_name": "grok-4-latest"
+          "display_name": "grok-4-latest",
+          "absent_since": "2026-12-31"
         },
         "xai/grok-4.20": {
           "in_per_mtok": 1.25,
@@ -1816,15 +1877,23 @@
           "display_name": "grok-4.20-0309-reasoning"
         },
         "xai/grok-4.20-beta-0309-non-reasoning": {
-          "in_per_mtok": 2.0,
-          "out_per_mtok": 6.0,
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 2.5,
           "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 2.5,
+          "out_per_mtok_long_context": 5.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200000,
           "display_name": "grok-4.20-beta-0309-non-reasoning"
         },
         "xai/grok-4.20-beta-0309-reasoning": {
-          "in_per_mtok": 2.0,
-          "out_per_mtok": 6.0,
+          "in_per_mtok": 1.25,
+          "out_per_mtok": 2.5,
           "cache_read_per_mtok": 0.2,
+          "in_per_mtok_long_context": 2.5,
+          "out_per_mtok_long_context": 5.0,
+          "cache_read_per_mtok_long_context": 0.4,
+          "long_context_threshold": 200000,
           "display_name": "grok-4.20-beta-0309-reasoning"
         },
         "xai/grok-4.20-multi-agent": {
