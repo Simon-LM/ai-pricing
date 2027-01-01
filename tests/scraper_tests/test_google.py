@@ -193,6 +193,23 @@ class TestFigures(ScrapeTestCase):
         self.assertEqual(self.models["google_maps (gemini 3 and newer)"]["kind"], "product")
 
 
+class TestGoogleSearchWording(ScrapeTestCase):
+    def test_the_live_search_queries_wording_is_read(self) -> None:
+        """Issue #190: the same $14 rate now says "search queries"."""
+        page = self.edited(
+            "5,000 free search requests per month (shared across all Gemini 3 and newer\n"
+            "    models), then $14 per 1,000 requests.",
+            "5,000 free search queries per month (shared across all Gemini 3 and newer\n"
+            "    models), then $14 per 1,000 search queries.",
+        )
+        code, stdout, stderr = self.run_scrape(page)
+        self.assertEqual(code, 0, stderr)
+        self.assertIn("unchanged", stdout)
+        self.assertEqual(
+            self.published()["google_search (gemini 3 and newer)"]["per_1k_calls"], 14.0
+        )
+
+
 class TestDates(ScrapeTestCase):
     def test_the_new_price_is_published_on_the_day_it_starts(self) -> None:
         code, stdout, stderr = self.run_scrape(now="2026-12-01T06:00:00Z")

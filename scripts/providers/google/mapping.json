@@ -193,7 +193,7 @@
       "row": "Google Search",
       "key": "google_search (gemini 3 and newer)",
       "display_name": "Grounding with Google Search, Gemini 3 and newer models",
-      "pattern": "Gemini 3 and newer models:.*?then \\$(?P<amount>[0-9]+(?:\\.[0-9]+)?) per 1,000 requests"
+      "pattern": "Gemini 3 and newer models:.*?then \\$(?P<amount>[0-9]+(?:\\.[0-9]+)?) per 1,000 (?:requests|search requests|search queries)"
     },
     {
       "row": "Google Maps",
