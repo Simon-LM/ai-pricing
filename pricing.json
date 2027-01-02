@@ -630,8 +630,8 @@
       }
     },
     "edenai": {
-      "checked_utc": "2027-01-01T06:01:41Z",
-      "updated": "2027-01-01",
+      "checked_utc": "2027-01-02T06:01:19Z",
+      "updated": "2027-01-02",
       "source": "https://api.edenai.run/v3/models",
       "currency": "USD",
       "models": {
@@ -874,51 +874,51 @@
           "display_name": "ministral-8b-latest"
         },
         "mistral/mistral-5-0-flash": {
-          "in_per_mtok": 0.084,
-          "out_per_mtok": 0.24,
-          "cache_read_per_mtok": 0.01,
+          "in_per_mtok": 0.168,
+          "out_per_mtok": 0.48,
+          "cache_read_per_mtok": 0.02,
           "display_name": "mistral-5-0-flash"
         },
         "mistral/mistral-5-0-flash@eu": {
-          "in_per_mtok": 0.0924,
-          "out_per_mtok": 0.264,
-          "cache_read_per_mtok": 0.011,
+          "in_per_mtok": 0.1848,
+          "out_per_mtok": 0.528,
+          "cache_read_per_mtok": 0.022,
           "display_name": "mistral-5-0-flash"
         },
         "mistral/mistral-5-0-nano": {
-          "in_per_mtok": 0.042,
-          "out_per_mtok": 0.12,
-          "cache_read_per_mtok": 0.005,
-          "display_name": "mistral-5-0-nano"
-        },
-        "mistral/mistral-5-0-nano@eu": {
-          "in_per_mtok": 0.0462,
-          "out_per_mtok": 0.132,
-          "cache_read_per_mtok": 0.0055,
-          "display_name": "mistral-5-0-nano"
-        },
-        "mistral/mistral-5-flash": {
           "in_per_mtok": 0.084,
           "out_per_mtok": 0.24,
           "cache_read_per_mtok": 0.01,
-          "display_name": "mistral-5-flash"
+          "display_name": "mistral-5-0-nano"
         },
-        "mistral/mistral-5-flash@eu": {
+        "mistral/mistral-5-0-nano@eu": {
           "in_per_mtok": 0.0924,
           "out_per_mtok": 0.264,
           "cache_read_per_mtok": 0.011,
+          "display_name": "mistral-5-0-nano"
+        },
+        "mistral/mistral-5-flash": {
+          "in_per_mtok": 0.168,
+          "out_per_mtok": 0.48,
+          "cache_read_per_mtok": 0.02,
+          "display_name": "mistral-5-flash"
+        },
+        "mistral/mistral-5-flash@eu": {
+          "in_per_mtok": 0.1848,
+          "out_per_mtok": 0.528,
+          "cache_read_per_mtok": 0.022,
           "display_name": "mistral-5-flash"
         },
         "mistral/mistral-5-nano": {
-          "in_per_mtok": 0.042,
-          "out_per_mtok": 0.12,
-          "cache_read_per_mtok": 0.005,
+          "in_per_mtok": 0.084,
+          "out_per_mtok": 0.24,
+          "cache_read_per_mtok": 0.01,
           "display_name": "mistral-5-nano"
         },
         "mistral/mistral-5-nano@eu": {
-          "in_per_mtok": 0.0462,
-          "out_per_mtok": 0.132,
-          "cache_read_per_mtok": 0.0055,
+          "in_per_mtok": 0.0924,
+          "out_per_mtok": 0.264,
+          "cache_read_per_mtok": 0.011,
           "display_name": "mistral-5-nano"
         },
         "mistral/mistral-code-agent-latest": {
